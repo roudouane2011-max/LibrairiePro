@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إعداد الشبكة - LibrairiePro</title>
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <style>
+    .ip-card {
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 12px;
+      border-right: 4px solid var(--primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ip-card code {
+      background: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 14px;
+      user-select: all;
+    }
+    .ip-interface {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .big-url {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary);
+      background: #eff6ff;
+      padding: 16px;
+      border-radius: 10px;
+      text-align: center;
+      margin-bottom: 20px;
+      word-break: break-all;
+      border: 2px dashed var(--primary);
+    }
+  </style>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+</head>
+<body>
+  <script src="/assets/js/utils.js"></script>
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/layout.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      requireAuth();
+      renderLayout("إعداد الشبكة");
+
+      document.getElementById("pageContent").innerHTML = `
+        <div class="alert alert-info">
+          <strong>📡 كيف يعمل الاتصال؟</strong><br>
+          اجعل هذا الحاسوب يعمل دائمًا. حواسيب البيع الأخرى ستتصل بعنوان IP المعروض أدناه.
+        </div>
+
+        <div id="loading">جارٍ اكتشاف عناوين الشبكة...</div>
+        <div id="content" style="display:none;"></div>
+      `;
+
+      try {
+        const info = await Api.get("/api/network/info");
+        renderInfo(info);
+      } catch (err) {
+        document.getElementById("loading").innerHTML =
+          '<div class="alert alert-error">خطأ: ' + err.message + '</div>';
+      }
+    });
+
+    function renderInfo(info) {
+      const content = document.getElementById("content");
+      document.getElementById("loading").style.display = "none";
+      content.style.display = "block";
+
+      let html = "";
+
+      if (info.primaryUrl) {
+        html += `
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-title" style="margin-bottom:12px;">العنوان الرئيسي للمشاركة مع حواسيب البيع</div>
+            <div class="big-url">${info.primaryUrl}</div>
+            <div style="text-align:center;">
+              <button class="btn btn-primary" onclick="copyUrl('${info.primaryUrl}')">📋 نسخ</button>
+              <button class="btn btn-outline" onclick="testConnection('${info.primaryUrl}')">🔍 اختبار الاتصال</button>
+            </div>
+          </div>`;
+      }
+
+      html += `<div class="card"><div class="card-title" style="margin-bottom:12px;">كل عناوين الشبكة المتاحة</div>`;
+
+      if (!info.addresses || !info.addresses.length) {
+        html += `<div class="empty-state">لم يتم العثور على عناوين شبكة LAN</div>`;
+      } else {
+        info.addresses.forEach(a => {
+          html += `
+            <div class="ip-card">
+              <div>
+                <div class="ip-interface">${escapeHtml(a.interface)}</div>
+                <code>${a.url}</code>
+              </div>
+              <button class="btn btn-outline" onclick="copyUrl('${a.url}')">📋 نسخ</button>
+            </div>`;
+        });
+      }
+
+      html += `</div>`;
+
+      html += `
+        <div class="card" style="margin-top:16px;">
+          <div class="card-title">تعليمات للعميل</div>
+          <ol style="line-height:2;">
+            <li>افتح المتصفح على حاسوب البيع</li>
+            <li>اكتب العنوان: <code>${info.primaryUrl || "http://<server-ip>:" + info.port}</code></li>
+            <li>سجّل دخول باسم المستخدم الخاص بك</li>
+            <li>أضف العنوان إلى المفضلة</li>
+          </ol>
+          <div class="alert alert-info" style="margin-top:16px;">
+            المنفذ المستخدم: <strong>${info.port}</strong><br>
+            تأكد أن جدار الحماية (Firewall) يسمح بهذا المنفذ.
+          </div>
+        </div>`;
+
+      content.innerHTML = html;
+    }
+
+    function copyUrl(url) {
+      navigator.clipboard.writeText(url);
+      toast("تم النسخ", "success");
+    }
+
+    async function testConnection(url) {
+      try {
+        const t0 = Date.now();
+        const r = await fetch(url + "/api/health");
+        const dt = Date.now() - t0;
+        if (r.ok) toast("✅ الاتصال ناجح (" + dt + " ms)", "success");
+        else toast("فشل: HTTP " + r.status, "error");
+      } catch (e) {
+        toast("فشل الاتصال: " + e.message, "error");
+      }
+    }
+  </script>
+</body>
+</html>
+

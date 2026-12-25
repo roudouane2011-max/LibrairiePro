@@ -1,0 +1,1042 @@
+/* LibrairiePro - Print styles */
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body { background: white !important; }
+  .sidebar, .topbar, .toolbar, .btn, .modal-header, .modal-footer,
+  .tab, .tabs, .no-print { display: none !important; }
+  .layout { grid-template-columns: 1fr !important; }
+  .content { padding: 0 !important; }
+  .modal { box-shadow: none !important; max-width: none !important; }
+  .modal-backdrop { position: static !important; background: none !important; padding: 0 !important; }
+  .invoice-a4 .invoice-watermark { opacity: 0.06 !important; }
+}
+
+/* A4 invoice */
+.invoice-a4 {
+  width: 210mm;
+  min-height: 297mm;
+  padding: 15mm;
+  background: white;
+  font-family: 'Almarai';
+  color: #000;
+  direction: rtl;
+  position: relative;
+  box-sizing: border-box;
+}
+
+/* Transparent bookstore watermark in center of A4 invoices */
+.invoice-a4 .invoice-watermark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 380px;
+  height: 380px;
+  background-image: url('../img/logo.png');
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  opacity: 0.05;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.invoice-a4 > * {
+  position: relative;
+  z-index: 1;
+}
+
+.invoice-a4 .header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 2px solid #1e40af;
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+}
+
+.invoice-a4 .store-name { font-size: 24px; font-weight: 800; color: #1e40af; }
+.invoice-a4 .store-info { font-size: 12px; color: #555; margin-top: 4px; }
+.invoice-a4 .invoice-title { font-size: 20px; font-weight: 700; text-align: left; }
+.invoice-a4 .invoice-meta { font-size: 12px; margin-top: 8px; text-align: left; }
+
+.invoice-a4 .customer-box {
+  background: #f8fafc;
+  padding: 12px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  border: 1px solid #e2e8f0;
+}
+
+.invoice-a4 table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin-bottom: 16px;
+}
+
+.invoice-a4 th {
+  background: #1e40af;
+  color: white;
+  padding: 8px;
+  text-align: right;
+  border: 1px solid #1e40af;
+}
+
+.invoice-a4 td {
+  padding: 6px 8px;
+  border: 1px solid #cbd5e1;
+}
+
+.invoice-a4 .totals {
+  width: 320px;
+  margin-right: auto;
+  margin-left: 0;
+  font-size: 13px;
+}
+
+.invoice-a4 .totals .row {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  border-bottom: 1px dashed #cbd5e1;
+}
+
+.invoice-a4 .totals .total {
+  font-size: 16px;
+  font-weight: 800;
+  color: #1e40af;
+  border-top: 2px solid #1e40af;
+  border-bottom: none;
+  padding-top: 8px;
+  margin-top: 4px;
+}
+
+/* Tafqeet / Amount in words banner */
+.invoice-a4 .tafqeet-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin: 12px 0;
+  font-size: 12px;
+  color: #334155;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.invoice-a4 .tafqeet-box strong {
+  color: #0f172a;
+}
+
+/* Status badges */
+.invoice-status-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  margin-top: 4px;
+}
+.invoice-status-badge.paid { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+.invoice-status-badge.unpaid { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+.invoice-status-badge.partial { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+
+/* -------------------------------------------
+   TEMPLATE 1: Moderne Ã‰purÃ© (Slate & Indigo)
+   ------------------------------------------- */
+.invoice-a4.template-modern .header {
+  border-bottom: 2px solid #0f172a;
+}
+.invoice-a4.template-modern .store-name {
+  color: #0f172a;
+}
+.invoice-a4.template-modern th {
+  background: #0f172a;
+  border-color: #0f172a;
+}
+.invoice-a4.template-modern .totals .total {
+  color: #0f172a;
+  border-top-color: #0f172a;
+}
+
+/* -------------------------------------------
+   TEMPLATE 2: Classique Officiel (Royal Blue)
+   ------------------------------------------- */
+.invoice-a4.template-classic .header {
+  border-bottom: 2px solid #1e40af;
+}
+.invoice-a4.template-classic .store-name {
+  color: #1e40af;
+}
+.invoice-a4.template-classic th {
+  background: #1e40af;
+  border-color: #1e40af;
+}
+.invoice-a4.template-classic .totals .total {
+  color: #1e40af;
+  border-top-color: #1e40af;
+}
+
+/* -------------------------------------------
+   TEMPLATE 3: Commercial DÃ©taillÃ© (Emerald Green)
+   ------------------------------------------- */
+.invoice-a4.template-commercial .header {
+  border-bottom: 2px solid #047857;
+}
+.invoice-a4.template-commercial .store-name {
+  color: #047857;
+}
+.invoice-a4.template-commercial th {
+  background: #047857;
+  border-color: #047857;
+}
+.invoice-a4.template-commercial .totals .total {
+  color: #047857;
+  border-top-color: #047857;
+}
+
+.invoice-a4 .footer {
+  margin-top: 30px;
+  text-align: center;
+  font-size: 11px;
+  color: #666;
+  border-top: 1px solid #cbd5e1;
+  padding-top: 12px;
+}
+
+/* Thermal 80mm */
+.invoice-thermal {
+  width: 80mm;
+  padding: 4mm;
+  background: white;
+  font-family: 'Almarai';
+  color: #000;
+  direction: rtl;
+  font-size: 11px;
+}
+
+.invoice-thermal.thermal-58 { width: 58mm; padding: 3mm; font-size: 10px; }
+
+.invoice-thermal .center { text-align: center; }
+.invoice-thermal .bold { font-weight: 700; }
+.invoice-thermal .store-name { font-size: 14px; font-weight: 800; margin-bottom: 2px; }
+.invoice-thermal hr { border: none; border-top: 1px dashed #999; margin: 6px 0; }
+.invoice-thermal table { width: 100%; border-collapse: collapse; font-size: inherit; }
+.invoice-thermal th { text-align: right; font-weight: 700; border-bottom: 1px dashed #999; padding: 3px 0; }
+.invoice-thermal td { padding: 2px 0; }
+.invoice-thermal .totals .row { display: flex; justify-content: space-between; padding: 2px 0; }
+.invoice-thermal .totals .total { font-weight: 800; font-size: 13px; border-top: 1px dashed #999; padding-top: 4px; margin-top: 4px; }
+.invoice-thermal .footer { text-align: center; margin-top: 8px; font-size: 10px; }
+
+/* Voucher and Proforma Extensions */
+.voucher-a4 {
+  width: 210mm;
+  min-height: 148mm;
+  padding: 12mm 15mm;
+  background: white;
+  font-family: 'Almarai';
+  color: #000;
+  direction: rtl;
+  border-bottom: 2px dashed #94a3b8;
+  margin-bottom: 10mm;
+}
+
+.voucher-details-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  background: #f8fafc;
+  padding: 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+
+.voucher-amount-box {
+  background: #eff6ff;
+  border: 2px solid #3b82f6;
+  border-radius: 8px;
+  padding: 12px 18px;
+  text-align: center;
+  margin: 16px 0;
+}
+.voucher-amount-box .amount-val {
+  font-size: 24px;
+  font-weight: 800;
+  color: #1e40af;
+  font-family: 'Almarai';
+}
+.voucher-amount-box .amount-words {
+  font-size: 12px;
+  color: #475569;
+  margin-top: 4px;
+}
+
+.signatures-a4 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  margin-top: 24px;
+  padding-top: 10px;
+}
+.signature-box {
+  border: 1px dashed #94a3b8;
+  border-radius: 6px;
+  padding: 12px;
+  text-align: center;
+  height: 90px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.no-price-banner {
+  background: #fef3c7;
+  border: 1px dashed #d97706;
+  color: #92400e;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 12px;
+  text-align: center;
+  margin: 10px 0;
+}
+
+.proforma-notice {
+  background: #f1f5f9;
+  border-right: 4px solid #64748b;
+  color: #475569;
+  padding: 6px 12px;
+  font-size: 11px;
+  margin-bottom: 12px;
+}
+
+@media print {
+  .voucher-a4 {
+    page-break-inside: avoid;
+  }
+  .invoice-a4 {
+    page-break-after: auto;
+  }
+  #librairiePrintPreviewModal {
+    display: none !important;
+  }
+}
+
+/* Print Preview Modal Styles */
+#librairiePrintPreviewModal {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(4px);
+  z-index: 999999;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  overflow: hidden;
+}
+#librairiePrintPreviewModal.hidden {
+  display: none !important;
+}
+.print-preview-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  width: 100%;
+  background: #0f172a;
+  border-radius: 12px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  border: 1px solid #334155;
+}
+.print-preview-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px;
+  background: #1e293b;
+  border-bottom: 1px solid #334155;
+  color: #fff;
+}
+.print-preview-toolbar h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.print-preview-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.print-preview-viewport {
+  flex: 1;
+  overflow-y: auto;
+  background: #cbd5e1;
+  padding: 24px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+.print-preview-sheet {
+  background: white;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+  max-width: 100%;
+}
+
+/* =========================================================
+   Visual Template Customizer & Dynamic Layout Engine Styles
+   ========================================================= */
+
+.dynamic-invoice-sheet {
+  background: #ffffff !important;
+  color: #000000;
+  box-sizing: border-box;
+  position: relative;
+  direction: rtl;
+  margin: 0 auto;
+}
+
+.dynamic-invoice-sheet.size-a4 {
+  width: 210mm;
+  min-height: 297mm;
+  padding: 12mm 15mm;
+  background: #ffffff;
+}
+
+.dynamic-invoice-sheet.size-80mm {
+  width: 80mm;
+  padding: 4mm;
+  background: #ffffff;
+  font-size: 11px;
+}
+
+.dynamic-invoice-sheet.size-58mm {
+  width: 58mm;
+  padding: 3mm;
+  background: #ffffff;
+  font-size: 10px;
+}
+
+.dynamic-invoice-sheet .watermark-layer {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.dynamic-invoice-sheet > *:not(.watermark-layer) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Stamp & Signature dynamic box */
+.dynamic-stamp-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 20px;
+  padding-top: 10px;
+}
+
+.dynamic-stamp-card {
+  width: 46%;
+  min-height: 95px;
+  border: 1px dashed #94a3b8;
+  border-radius: 6px;
+  padding: 8px 12px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+}
+
+.dynamic-stamp-card .stamp-img {
+  max-height: 75px;
+  max-width: 140px;
+  object-fit: contain;
+  margin: 0 auto;
+  background: transparent;
+  mix-blend-mode: multiply;
+}
+
+/* Customizer Preview Container */
+.template-designer-grid {
+  display: grid;
+  grid-template-columns: 460px 1fr;
+  gap: 20px;
+  align-items: flex-start;
+  margin-top: 16px;
+}
+
+@media (max-width: 1150px) {
+  .template-designer-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.template-controls-panel {
+  max-height: 85vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.template-preview-viewport {
+  background: #475569;
+  border-radius: 12px;
+  padding: 24px;
+  min-height: 700px;
+  max-height: 85vh;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 1px solid #334155;
+  box-shadow: inset 0 2px 8px rgba(0,0,0,0.3);
+}
+
+.template-preview-scale-wrapper {
+  transform-origin: top center;
+  transition: transform 0.15s ease-out;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+  background: white;
+  border-radius: 4px;
+}
+
+/* =========================================================
+   MODERN A4 INVOICE TEMPLATE (Corporate & Governmental A4)
+   ========================================================= */
+.modern-a4-sheet {
+  width: 210mm;
+  min-height: 297mm;
+  padding: 12mm 14mm;
+  background: #ffffff !important;
+  font-family: 'Almarai';
+  color: #0f172a;
+  direction: rtl;
+  position: relative;
+  box-sizing: border-box;
+  margin: 0 auto;
+}
+
+.modern-a4-sheet .watermark-bg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.modern-a4-sheet > *:not(.watermark-bg) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Stage 2.1: Symmetrical Dual Logo Header */
+.modern-a4-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  position: relative;
+  width: 100%;
+}
+
+.modern-a4-header-logo-right,
+.modern-a4-header-logo-left {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 110px;
+}
+
+.modern-a4-header-logo-right img,
+.modern-a4-header-logo-left img {
+  height: 75px;
+  max-width: 110px;
+  object-fit: contain;
+  background: transparent;
+  display: block;
+}
+
+.modern-a4-header-store-info {
+  flex: 1;
+  text-align: center;
+  padding: 0 12px;
+}
+
+.modern-a4-header-store-info .store-name-title {
+  font-size: 26px;
+  font-weight: 800;
+  margin-bottom: 2px;
+  letter-spacing: 0.5px;
+}
+
+.modern-a4-header-store-info .store-activity-sub {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0284c7;
+  margin-bottom: 4px;
+}
+
+.modern-a4-header-store-info .store-tax-ids-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 2px;
+  direction: ltr;
+}
+
+.modern-a4-header-store-info .store-tax-ids-row strong {
+  font-family: 'Almarai';
+  font-size: 11.5px;
+  letter-spacing: 0.3px;
+}
+
+.modern-a4-header-store-info .store-tax-sep {
+  color: #94a3b8;
+  font-weight: 400;
+}
+
+.modern-a4-header-store-info .store-contacts-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  font-size: 11.5px;
+  color: #334155;
+  flex-wrap: wrap;
+}
+
+/* Stage 2.2: Unified Centered Title Pill ("ÙØ§ØªÙˆØ±Ø© Ø¨ÙŠØ¹ Ø±Ù‚Ù… : ......") and Date on Left */
+.modern-a4-title-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  margin-bottom: 12px;
+  width: 100%;
+}
+
+.modern-a4-title-center-capsule {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #1e40af;
+  color: #ffffff;
+  border-radius: 20px;
+  padding: 6px 28px;
+  box-shadow: 0 2px 6px rgba(30, 64, 175, 0.2);
+}
+
+.modern-a4-title-center-capsule .modern-a4-title-text {
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.modern-a4-title-center-capsule .modern-a4-number-text {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #ffffff;
+  font-family: 'Almarai';
+  direction: ltr;
+}
+
+.modern-a4-date-left-box {
+  position: absolute;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #334155;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 5px 12px;
+}
+
+.modern-a4-customer-box {
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  background: #ffffff;
+}
+
+.modern-a4-customer-header {
+  background: #eff6ff;
+  padding: 5px 14px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #1e40af;
+  border-bottom: 1px solid #bfdbfe;
+}
+
+.modern-a4-customer-body {
+  padding: 8px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+}
+
+.modern-a4-customer-qr-box {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  min-width: 82px;
+  min-height: 82px;
+}
+
+.modern-a4-customer-qr-box img {
+  width: 74px;
+  height: 74px;
+  display: block;
+}
+
+.modern-a4-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+  margin-bottom: 12px;
+}
+
+.modern-a4-table th {
+  background: #1e40af;
+  color: #ffffff;
+  padding: 7px 8px;
+  border: 1px solid #1e40af;
+  font-weight: 700;
+  text-align: center;
+}
+
+.modern-a4-table td {
+  padding: 6px 8px;
+  border: 1px solid #bfdbfe;
+  color: #1e293b;
+}
+
+.modern-a4-table tbody tr:nth-child(even) {
+  background: #f8fafc;
+}
+
+.modern-a4-summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.modern-a4-summary-card {
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  background: #ffffff;
+  overflow: hidden;
+  font-size: 12px;
+}
+
+.modern-a4-summary-card .sum-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 12px;
+  border-bottom: 1px dashed #e2e8f0;
+}
+
+.modern-a4-summary-card .sum-grand {
+  background: #1e40af;
+  color: #ffffff;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 800;
+  display: flex;
+  justify-content: space-between;
+}
+
+.modern-a4-bottom-cards {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+  align-items: stretch;
+}
+
+.modern-a4-bottom-card {
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  padding: 8px 12px;
+  background: #ffffff;
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+
+/* Stage 5: Bank Details Single-Line Footer Banner */
+.modern-a4-bank-line-footer {
+  border: 1px solid #bfdbfe;
+  background: #f8fafc;
+  border-radius: 6px;
+  padding: 6px 14px;
+  margin-bottom: 10px;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+/* Stage 6: Manager Signature Box */
+.modern-a4-manager-sig-card {
+  min-width: 180px;
+  text-align: center;
+  border: 1px dashed #93c5fd;
+  border-radius: 8px;
+  padding: 8px 14px;
+  background: #ffffff;
+}
+
+.modern-a4-manager-sig-card .sig-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 4px;
+}
+
+.modern-a4-manager-sig-card .sig-line {
+  margin-top: 36px;
+  border-top: 1px solid #94a3b8;
+  width: 140px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.modern-a4-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 8px;
+  padding-top: 4px;
+}
+
+/* -------------------------------------------
+   MULTI-PAGE INVOICE PRINT & PDF RULES (A4)
+   ------------------------------------------- */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm 8mm 8mm 8mm;
+  }
+  body {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .modern-a4-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    width: 100% !important;
+    min-height: auto !important;
+  }
+  /* Table multi-page flow: Header repeats automatically on page 2, 3... */
+  .modern-a4-table {
+    page-break-inside: auto !important;
+  }
+  .modern-a4-table thead {
+    display: table-header-group !important;
+  }
+  /* Never split a product line halfway through */
+  .modern-a4-table tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+  /* Keep financial summaries, bottom terms, and signatures coherent */
+  .modern-a4-summary-grid,
+  .modern-a4-bottom-cards,
+  .modern-a4-footer {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+  /* Hide interactive editing badges in print output */
+  .preview-block-action-badge {
+    display: none !important;
+  }
+}
+
+/* -------------------------------------------
+   INTERACTIVE CUSTOMIZER BLOCKS & HOVER BADGES
+   ------------------------------------------- */
+.preview-interactive-block {
+  position: relative;
+  transition: all 0.2s ease;
+}
+.preview-interactive-block:hover {
+  outline: 1.5px dashed #2563eb;
+  border-radius: 6px;
+}
+.preview-block-action-badge {
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+  display: none;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  cursor: pointer;
+  align-items: center;
+  gap: 4px;
+}
+.preview-block-action-badge:hover {
+  background: #dc2626;
+}
+.preview-interactive-block:hover > .preview-block-action-badge {
+  display: inline-flex !important;
+}
+
+
+
+
+/* -------------------------------------------
+   DYNAMIC CUSTOM FIELDS SECTION
+   ------------------------------------------- */
+.modern-a4-custom-fields-bar {
+  margin-bottom: 12px;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 6px;
+  padding: 8px 12px;
+  position: relative;
+}
+.modern-a4-custom-fields-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.modern-a4-custom-field-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  padding: 4px 10px;
+  font-size: 11px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+.modern-a4-custom-field-item .custom-field-lbl {
+  font-weight: 700;
+  color: #1e40af;
+}
+.modern-a4-custom-field-item .custom-field-val {
+  font-family: 'Almarai';
+  color: #0f172a;
+  font-weight: 600;
+}
+.modern-a4-custom-field-item .custom-field-del-btn {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  line-height: 14px;
+  text-align: center;
+  font-size: 11px;
+  cursor: pointer;
+  margin-right: 4px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.modern-a4-custom-field-item .custom-field-del-btn:hover {
+  background: #b91c1c;
+  color: #ffffff;
+}
+@media print {
+  .custom-field-del-btn {
+    display: none !important;
+  }
+  .modern-a4-custom-fields-bar {
+    border: 1px solid #e2e8f0 !important;
+    background: transparent !important;
+  }
+}
+
+/* =========================================================
+   A4 Document Print & PDF Export Standards (Inventory, Products, Customers, Suppliers)
+   ========================================================= */
+.print-page-a4 {
+  width: 210mm;
+  min-height: 297mm;
+  background: #ffffff !important;
+  color: #0f172a;
+  box-sizing: border-box;
+  margin: 0 auto;
+  position: relative;
+}
+
+.print-page-a4 table {
+  page-break-inside: auto !important;
+}
+
+.print-page-a4 table thead {
+  display: table-header-group !important;
+}
+
+.print-page-a4 table tr {
+  page-break-inside: avoid !important;
+  break-inside: avoid !important;
+}
+
+.pdf-export-container {
+  box-sizing: border-box;
+}
+
+

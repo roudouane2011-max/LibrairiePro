@@ -1,0 +1,58 @@
+# ═══════════════════════════════════════════════════════════
+# LibrairiePro — Final .dockerignore
+# ═══════════════════════════════════════════════════════════
+
+# VCS
+.git/
+.gitignore
+
+# Build outputs
+target/
+backend/target/
+dist/
+build/
+out/
+release/
+LibrairiePro-Installer/Output/
+
+# .NET
+**/bin/
+**/obj/
+
+# IDE
+.vscode/
+.idea/
+*.iml
+*.user
+
+# Legacy & backups
+_legacy/
+backups/
+
+# Docs & scripts
+scripts/
+docs/
+*.md
+!README.md
+
+# Node
+node_modules/
+
+# Logs & temp
+logs/
+*.log
+*.tmp
+*.bak
+*.bak_*
+hs_err_pid*.log
+replay_pid*.log
+
+# Docker files themselves
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Installer artifacts (not needed for backend image)
+LibrairiePro-Installer/
+desktop/
+client/

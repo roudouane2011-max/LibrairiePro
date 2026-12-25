@@ -1,0 +1,44 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;LOCK_TIMEOUT=15000
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+    hikari:
+      maximum-pool-size: 20
+      connection-timeout: 20000
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+    open-in-view: false
+  flyway:
+    enabled: false
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+
+server:
+  port: 0
+
+app:
+  jwt:
+    secret: test-only-change-me-secret-key-0123456789abcdef0123456789
+    expiration-ms: 3600000
+  backup:
+    directory: ./target/test-backups
+    pg-dump-path: echo
+    psql-path: echo
+  admin:
+    initial-password: admin
+  cors:
+    allowed-origins: "*"
+
+logging:
+  level:
+    root: WARN
+    com.librairiepro: INFO
+    org.hibernate.SQL: WARN

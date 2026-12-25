@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تسجيل الدخول - LibrairiePro</title>
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/auth.css">
+  <link rel="stylesheet" href="/assets/css/elgolea-auth.css">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+</head>
+<body>
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-logo" style="text-align:center;">
+        <img src="/favicon.png" alt="LibrairiePro Logo" style="width:64px; height:64px; border-radius:14px; box-shadow:0 0 20px rgba(0,212,255,0.4); margin-bottom:12px;">
+        <h1 style="background:linear-gradient(135deg, #00d4ff, #7b61ff); -webkit-background-clip:text; -webkit-text-fill-color:transparent; font-size:26px; font-weight:800; margin:0;">LibrairiePro</h1>
+        <p style="color:var(--text-muted); font-size:14px; margin-top:4px;">نظام إدارة المكتبة متعددة الخدمات</p>
+      </div>
+
+      <div id="loginError" class="alert alert-error hidden"></div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label class="form-label" for="username">اسم المستخدم</label>
+          <input class="form-control" type="text" id="username" name="username"
+                 autocomplete="username" required autofocus>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">كلمة المرور</label>
+          <input class="form-control" type="password" id="password" name="password"
+                 autocomplete="current-password" required>
+        </div>
+
+        <div class="form-group">
+          <label style="display:flex; align-items:center; gap:8px; font-size:14px; color:var(--text-muted);">
+            <input type="checkbox" id="rememberMe" checked>
+            <span>تذكرني</span>
+          </label>
+        </div>
+
+        <button type="submit" id="loginBtn" class="btn btn-primary"
+                style="width:100%; padding:12px;">
+          تسجيل الدخول
+        </button>
+      </form>
+
+      <form id="changePasswordForm" class="hidden">
+        <div class="alert alert-info" style="margin-bottom:16px;">
+          <strong>🔒 تنبيه أمني إلزامي:</strong><br>
+          هذه أول عملية تسجيل دخول لحساب المدير. يرجى تعيين كلمة مرور جديدة قوية قبل المتابعة.
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="newPassword">كلمة المرور الجديدة (6 أحرف على الأقل)</label>
+          <input class="form-control" type="password" id="newPassword" name="newPassword"
+                 required minlength="6" autofocus>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="confirmPassword">تأكيد كلمة المرور الجديدة</label>
+          <input class="form-control" type="password" id="confirmPassword" name="confirmPassword"
+                 required minlength="6">
+        </div>
+        <button type="submit" id="changePasswordBtn" class="btn btn-primary"
+                style="width:100%; padding:12px;">
+          حفظ كلمة المرور والمتابعة
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        <div style="margin-bottom:10px; font-size:13px; color: #64748b;">
+          LibrairiePro © 2026
+        </div>
+        <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border: 1px solid rgba(255,255,255,0.1); color: white; padding: 12px 16px; border-radius: 10px; font-size: 12px; display: flex; align-items: center; gap: 14px; text-align: right; box-shadow: 0 4px 15px rgba(0,0,0,0.15);">
+          <img src="/assets/img/elgolea-dev-logo.png" alt="EL GOLEA DEV" style="width: 44px; height: 44px; border-radius: 50%; box-shadow: 0 0 12px rgba(0,212,255,0.45); border: 2px solid rgba(255,255,255,0.2); object-fit: cover; flex-shrink: 0;">
+          <div style="flex: 1;">
+            <div style="font-weight: 800; font-size: 14px; color: #38bdf8; letter-spacing: 0.5px;">EL GOLEA DEV</div>
+            <div style="font-size: 11px; color: #94a3b8; margin-bottom: 2px;">Building Digital Solutions</div>
+            <div style="display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; color: #cbd5e1;">
+              <span>📞 00213542562194</span>
+              <span>📍 المنيعة، الجزائر</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/auth.js"></script>
+  <script>
+    const user = Auth.getUser();
+    if (Auth.isLoggedIn() && user && !user.mustChangePassword) {
+      window.location.href = "/dashboard.html";
+    }
+
+    // Load remembered username
+    const remembered = localStorage.getItem("librairiepro.remembered_username");
+    if (remembered) {
+      document.getElementById("username").value = remembered;
+      document.getElementById("password").focus();
+    }
+
+    const form = document.getElementById("loginForm");
+    const changeForm = document.getElementById("changePasswordForm");
+    const btn = document.getElementById("loginBtn");
+    const changeBtn = document.getElementById("changePasswordBtn");
+    const errBox = document.getElementById("loginError");
+
+    let currentEnteredPassword = "";
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errBox.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "جارٍ الدخول...";
+
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+      currentEnteredPassword = password;
+
+      try {
+        const resp = await login(username, password);
+
+        // Remember username
+        if (document.getElementById("rememberMe").checked) {
+          localStorage.setItem("librairiepro.remembered_username", username);
+        } else {
+          localStorage.removeItem("librairiepro.remembered_username");
+        }
+
+        if (resp.mustChangePassword) {
+          form.classList.add("hidden");
+          changeForm.classList.remove("hidden");
+          document.getElementById("newPassword").focus();
+        } else {
+          window.location.href = "/dashboard.html";
+        }
+      } catch (err) {
+        errBox.textContent = "فشل تسجيل الدخول: " + (err.message || "تحقق من البيانات");
+        errBox.classList.remove("hidden");
+        btn.disabled = false;
+        btn.textContent = "تسجيل الدخول";
+      }
+    });
+
+    changeForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errBox.classList.add("hidden");
+
+      const newPwd = document.getElementById("newPassword").value;
+      const confirmPwd = document.getElementById("confirmPassword").value;
+
+      if (newPwd !== confirmPwd) {
+        errBox.textContent = "كلمتا المرور غير متطابقتين.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      if (newPwd.length < 6) {
+        errBox.textContent = "كلمة المرور يجب أن لا تقل عن 6 أحرف.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      changeBtn.disabled = true;
+      changeBtn.textContent = "جارٍ حفظ كلمة المرور...";
+
+      try {
+        await Api.post("/api/users/me/change-password", {
+          currentPassword: currentEnteredPassword,
+          newPassword: newPwd
+        });
+
+        const curUser = Auth.getUser() || {};
+        curUser.mustChangePassword = false;
+        Auth.setUser(curUser);
+
+        window.location.href = "/dashboard.html";
+      } catch (err) {
+        errBox.textContent = "تعذر تغيير كلمة المرور: " + (err.message || "خطأ غير متوقع");
+        errBox.classList.remove("hidden");
+        changeBtn.disabled = false;
+        changeBtn.textContent = "حفظ كلمة المرور والمتابعة";
+      }
+    });
+  </script>
+  <script src="/assets/css/elgolea-auth.js"></script>
+</body>
+</html>
+
+
+

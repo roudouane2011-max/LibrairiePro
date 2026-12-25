@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>المحاسبة العامة (SCF) - LibrairiePro</title>
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/print.css">
+  <style>
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .kpi-card { background: white; padding: 20px; border-radius: var(--radius); box-shadow: var(--shadow); border-right: 4px solid var(--primary); }
+    .kpi-card.success { border-right-color: var(--success); }
+    .kpi-card.danger { border-right-color: var(--danger); }
+    .kpi-card.info { border-right-color: var(--info); }
+    .kpi-title { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; font-weight: 600; }
+    .kpi-value { font-size: 24px; font-weight: 800; color: var(--text); }
+    .table-sm th, .table-sm td { padding: 8px 12px; font-size: 13px; }
+    .line-row { display: grid; grid-template-columns: 2fr 3fr 1.5fr 1.5fr 40px; gap: 8px; margin-bottom: 8px; align-items: center; }
+  </style>
+</head>
+<body>
+
+<div id="contentContainer" style="display:none;">
+  <div class="tabs" id="accountingTabs">
+    <button class="tab active" data-tab="entriesTab">📖 دفتر القيود اليومية</button>
+    <button class="tab" data-tab="coaTab">📂 دليل الحسابات (SCF)</button>
+    <button class="tab" data-tab="ledgerTab">📑 دفتر الأستاذ (Grand Livre)</button>
+    <button class="tab" data-tab="trialBalanceTab">⚖️ ميزان المراجعة</button>
+    <button class="tab" data-tab="financialStatementsTab">📊 القوائم المالية (TCR & Bilan)</button>
+    <button class="tab" data-tab="periodsTab">🔒 السنوات والفترات المالية</button>
+  </div>
+
+  <!-- TAB 1: JOURNAL ENTRIES -->
+  <div class="tab-panel active" id="entriesTab">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <input type="text" id="entrySearchInput" class="form-control" style="width:240px;" placeholder="بحث برقم القيد أو السند أو الوصف...">
+        <select id="entryTypeFilter" class="form-control" style="width:160px;">
+          <option value="">جميع أنواع القيود</option>
+          <option value="SALE">مبيعات (SALE)</option>
+          <option value="PURCHASE">مشتريات (PURCHASE)</option>
+          <option value="PAYMENT">مدفوعات (PAYMENT)</option>
+          <option value="RECEIPT">مقبوضات (RECEIPT)</option>
+          <option value="EXPENSE">مصاريف (EXPENSE)</option>
+          <option value="RETURN">مرتجعات (RETURN)</option>
+          <option value="MANUAL">قيود يدوية (MANUAL)</option>
+        </select>
+        <select id="entryRegisterFilter" class="form-control" style="width:170px;">
+          <option value="">كل السجلات التجارية</option>
+        </select>
+        <input type="date" id="entryFromDate" class="form-control" style="width:145px;" title="من تاريخ">
+        <input type="date" id="entryToDate" class="form-control" style="width:145px;" title="إلى تاريخ">
+        <button class="btn btn-outline" id="filterEntriesBtn">تصفية</button>
+      </div>
+      <div class="toolbar-right">
+        <button class="btn btn-primary" id="openNewEntryModalBtn">➕ إنشاء قيد يدوي</button>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="table-sm">
+        <thead>
+          <tr>
+            <th>رقم القيد</th>
+            <th>التاريخ</th>
+            <th>النوع</th>
+            <th>السند المرجعي</th>
+            <th>البيان / الوصف</th>
+            <th style="text-align:left;">إجمالي المدين (DZD)</th>
+            <th style="text-align:left;">إجمالي الدائن (DZD)</th>
+            <th>الحالة</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="entriesTableBody">
+          <tr><td colspan="9" class="text-center text-muted">جاري تحميل القيود المحاسبية...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="entriesPagination" style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;"></div>
+  </div>
+
+  <!-- TAB 2: CHART OF ACCOUNTS -->
+  <div class="tab-panel" id="coaTab">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <input type="text" id="coaSearchInput" class="form-control" style="width:280px;" placeholder="بحث برقم الحساب أو الاسم بالعربية/الفرنسية...">
+        <select id="coaClassFilter" class="form-control" style="width:180px;">
+          <option value="">جميع الأصناف (1 - 7)</option>
+          <option value="1">الصنف 1: رؤوس الأموال</option>
+          <option value="2">الصنف 2: التثبيتات / الأصول</option>
+          <option value="3">الصنف 3: المخزونات</option>
+          <option value="4">الصنف 4: الغير والذمم</option>
+          <option value="5">الصنف 5: المالية والخزينة</option>
+          <option value="6">الصنف 6: الأعباء والمصاريف</option>
+          <option value="7">الصنف 7: الإيرادات والمنتجات</option>
+        </select>
+        <button class="btn btn-outline" id="filterCoaBtn">تصفية</button>
+      </div>
+      <div class="toolbar-right">
+        <button class="btn btn-primary" id="openNewAccountModalBtn">➕ إضافة حساب جديد</button>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="table-sm">
+        <thead>
+          <tr>
+            <th style="width:120px;">رقم الحساب (SCF)</th>
+            <th>الاسم بالعربية</th>
+            <th>الاسم بالفرنسية</th>
+            <th>الصنف</th>
+            <th>طبيعة الرصيد</th>
+            <th>الحالة</th>
+          </tr>
+        </thead>
+        <tbody id="coaTableBody">
+          <tr><td colspan="6" class="text-center text-muted">جاري تحميل دليل الحسابات...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 3: GENERAL LEDGER -->
+  <div class="tab-panel" id="ledgerTab">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <label style="font-weight:600; font-size:13px; margin-left:8px;">اختر الحساب:</label>
+        <select id="ledgerAccountSelect" class="form-control" style="width:280px;"></select>
+        <select id="ledgerRegisterFilter" class="form-control" style="width:170px;">
+          <option value="">كل السجلات التجارية</option>
+        </select>
+        <input type="date" id="ledgerFromDate" class="form-control" style="width:140px;" title="من تاريخ">
+        <input type="date" id="ledgerToDate" class="form-control" style="width:140px;" title="إلى تاريخ">
+        <button class="btn btn-primary" id="loadLedgerBtn">عرض كشف الحساب</button>
+      </div>
+      <div class="toolbar-right">
+        <button class="btn btn-outline" id="printLedgerBtn">🖨️ طباعة الكشف</button>
+      </div>
+    </div>
+
+    <div id="ledgerSummaryBox" style="display:none; background:white; padding:16px; border-radius:var(--radius); box-shadow:var(--shadow); margin-bottom:16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <h3 id="ledgerAccountTitle" style="font-size:18px; font-weight:800; color:var(--primary);">—</h3>
+          <span id="ledgerAccountSubtitle" class="text-muted" style="font-size:13px;">—</span>
+        </div>
+        <div style="text-align:left;">
+          <div style="font-size:13px; color:var(--text-muted);">الرصيد الختامي:</div>
+          <div id="ledgerClosingBalance" style="font-size:22px; font-weight:800;">0.00 DZD</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="table-sm">
+        <thead>
+          <tr>
+            <th>التاريخ</th>
+            <th>رقم القيد</th>
+            <th>السند المرجعي</th>
+            <th>البيان / الوصف</th>
+            <th style="text-align:left;">مدين (DZD)</th>
+            <th style="text-align:left;">دائن (DZD)</th>
+            <th style="text-align:left;">الرصيد التراكمي (DZD)</th>
+          </tr>
+        </thead>
+        <tbody id="ledgerTableBody">
+          <tr><td colspan="7" class="text-center text-muted">اختر حساباً واضغط «عرض كشف الحساب» لعرض حركة الأستاذ العام.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 4: TRIAL BALANCE -->
+  <div class="tab-panel" id="trialBalanceTab">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <select id="tbRegisterFilter" class="form-control" style="width:170px;">
+          <option value="">كل السجلات التجارية</option>
+        </select>
+        <input type="date" id="tbFromDate" class="form-control" style="width:145px;" title="من تاريخ">
+        <input type="date" id="tbToDate" class="form-control" style="width:145px;" title="إلى تاريخ">
+        <button class="btn btn-primary" id="loadTbBtn">تحديث الميزان</button>
+      </div>
+      <div class="toolbar-right">
+        <button class="btn btn-outline" id="printTbBtn">🖨️ طباعة الميزان</button>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="table-sm" id="trialBalanceTable">
+        <thead>
+          <tr>
+            <th rowspan="2" style="vertical-align:middle; width:90px;">رقم الحساب</th>
+            <th rowspan="2" style="vertical-align:middle;">اسم الحساب</th>
+            <th colspan="2" style="text-align:center; border-bottom:1px solid #cbd5e1; background:#e2e8f0;">الرصيد الافتتاحي</th>
+            <th colspan="2" style="text-align:center; border-bottom:1px solid #cbd5e1; background:#f1f5f9;">حركة الفترة</th>
+            <th colspan="2" style="text-align:center; border-bottom:1px solid #cbd5e1; background:#e2e8f0;">الرصيد الختامي</th>
+          </tr>
+          <tr>
+            <th style="text-align:left; width:110px; background:#e2e8f0;">مدين</th>
+            <th style="text-align:left; width:110px; background:#e2e8f0;">دائن</th>
+            <th style="text-align:left; width:110px; background:#f1f5f9;">مدين</th>
+            <th style="text-align:left; width:110px; background:#f1f5f9;">دائن</th>
+            <th style="text-align:left; width:110px; background:#e2e8f0;">مدين</th>
+            <th style="text-align:left; width:110px; background:#e2e8f0;">دائن</th>
+          </tr>
+        </thead>
+        <tbody id="tbTableBody">
+          <tr><td colspan="8" class="text-center text-muted">جاري تحميل ميزان المراجعة...</td></tr>
+        </tbody>
+        <tfoot id="tbTableFoot" style="font-weight:800; background:#f8fafc; border-top:2px solid #0f172a;"></tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 5: FINANCIAL STATEMENTS (TCR & BILAN) -->
+  <div class="tab-panel" id="financialStatementsTab">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <select id="fsRegisterFilter" class="form-control" style="width:170px;">
+          <option value="">كل السجلات التجارية</option>
+        </select>
+        <input type="date" id="fsFromDate" class="form-control" style="width:145px;">
+        <input type="date" id="fsToDate" class="form-control" style="width:145px;">
+        <button class="btn btn-primary" id="loadFsBtn">حساب النتائج والميزانية</button>
+      </div>
+      <div class="toolbar-right">
+        <button class="btn btn-outline" id="printFsBtn">🖨️ طباعة القوائم المالية</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card success">
+        <div class="kpi-title">إجمالي الإيرادات (Chiffre d'Affaires)</div>
+        <div class="kpi-value" id="kpiRevenue">0.00 DZD</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">تكلفة البضاعة المباعة (COGS)</div>
+        <div class="kpi-value" id="kpiCogs">0.00 DZD</div>
+      </div>
+      <div class="kpi-card info">
+        <div class="kpi-title">الهامش الإجمالي (Marge Brute)</div>
+        <div class="kpi-value" id="kpiMargin">0.00 DZD</div>
+      </div>
+      <div class="kpi-card danger">
+        <div class="kpi-title">المصاريف التشغيلية (Charges d'exploitation)</div>
+        <div class="kpi-value" id="kpiExpenses">0.00 DZD</div>
+      </div>
+      <div class="kpi-card" id="kpiNetProfitCard">
+        <div class="kpi-title">النتيجة الصافية (Résultat Net)</div>
+        <div class="kpi-value" id="kpiNetProfit">0.00 DZD</div>
+      </div>
+    </div>
+
+    <!-- BILAN SUMMARY -->
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px; margin-top:20px;">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">الأصول (Actif)</div>
+          <span class="badge badge-success" id="bilanAssetsBadge">0.00 DZD</span>
+        </div>
+        <p class="text-muted" style="font-size:13px; line-height:1.7;">
+          تشمل الأصول الثابتة وتجهيزات المحل، مخزون الكتب والقرطاسية بسعر التكلفة، ذمم الزبائن، وأرصدة الصناديق والبنوك.
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">الخصوم وحقوق الملكية (Passif & Capitaux Propres)</div>
+          <span class="badge badge-info" id="bilanLiabilitiesBadge">0.00 DZD</span>
+        </div>
+        <p class="text-muted" style="font-size:13px; line-height:1.7;">
+          تشمل رأس مال المؤسسة، أرباح الدورة المرحلة، ديون الموردين، والضرائب والرسوم المستحقة.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 6: FISCAL YEARS & PERIODS -->
+  <div class="tab-panel" id="periodsTab">
+    <div class="card mb-3">
+      <div class="card-header">
+        <div class="card-title">السنوات المالية (Exercices Fiscaux)</div>
+      </div>
+      <div class="table-wrapper">
+        <table class="table-sm">
+          <thead>
+            <tr>
+              <th>السنة المالية</th>
+              <th>تاريخ البداية</th>
+              <th>تاريخ النهاية</th>
+              <th>الحالة</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="fiscalYearsTableBody">
+            <tr><td colspan="5" class="text-center text-muted">جاري تحميل السنوات...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">الأشهر والفترات المحاسبية (Périodes Comptables)</div>
+      </div>
+      <div class="table-wrapper">
+        <table class="table-sm">
+          <thead>
+            <tr>
+              <th>رقم الفترة</th>
+              <th>اسم الشهر</th>
+              <th>تاريخ البداية</th>
+              <th>تاريخ النهاية</th>
+              <th>الحالة</th>
+              <th>التحكم والإغلاق</th>
+            </tr>
+          </thead>
+          <tbody id="periodsTableBody">
+            <tr><td colspan="6" class="text-center text-muted">اختر سنة مالية لعرض الفترات.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: NEW JOURNAL ENTRY -->
+<div class="modal-backdrop hidden" id="newEntryModal">
+  <div class="modal" style="max-width:850px;">
+    <div class="modal-header">
+      <div class="modal-title">إنشاء قيد يومية يدوي (Double-Entry Voucher)</div>
+      <button class="modal-close" onclick="closeModal('newEntryModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">تاريخ القيد:</label>
+          <input type="date" id="modalEntryDate" class="form-control">
+        </div>
+        <div class="form-group">
+          <label class="form-label">المرجع / المستند:</label>
+          <input type="text" id="modalEntrySource" class="form-control" placeholder="مثال: وصل يدوي 123">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">البيان العام للقيد:</label>
+        <input type="text" id="modalEntryDesc" class="form-control" placeholder="مثال: قيد تسوية رصيد افتتاحي...">
+      </div>
+
+      <div style="margin: 16px 0 8px 0; display:flex; justify-content:space-between; align-items:center;">
+        <label style="font-weight:700; font-size:14px;">سطور القيد (مدين / دائن):</label>
+        <button type="button" class="btn btn-outline" style="padding:6px 12px; font-size:12px;" onclick="addEntryLineRow()">➕ إضافة سطر</button>
+      </div>
+
+      <div style="background:#f1f5f9; padding:8px; border-radius:var(--radius-sm); font-weight:700; font-size:12px; display:grid; grid-template-columns: 2fr 3fr 1.5fr 1.5fr 40px; gap:8px; margin-bottom:8px;">
+        <div>رقم الحساب</div>
+        <div>شرح السطر</div>
+        <div>مدين (DZD)</div>
+        <div>دائن (DZD)</div>
+        <div></div>
+      </div>
+
+      <div id="modalEntryLinesContainer"></div>
+
+      <div style="background:#f8fafc; padding:12px; border-radius:var(--radius-sm); border:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
+        <div>
+          <span style="font-weight:700;">المجموع: </span>
+          <span id="modalTotalDebit">مدين: 0.00</span> | 
+          <span id="modalTotalCredit">دائن: 0.00</span>
+        </div>
+        <div id="modalBalanceStatus" style="font-weight:700; font-size:13px; color:var(--danger);">⚠️ القيد غير متوازن</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('newEntryModal')">إلغاء</button>
+      <button class="btn btn-primary" id="saveJournalEntryBtn" disabled>حفظ وترحيل القيد</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: NEW ACCOUNT -->
+<div class="modal-backdrop hidden" id="newAccountModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">إضافة حساب في دليل الحسابات الجزائري</div>
+      <button class="modal-close" onclick="closeModal('newAccountModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">رقم الحساب (الكود):</label>
+          <input type="text" id="modalAccCode" class="form-control" placeholder="مثال: 613100">
+        </div>
+        <div class="form-group">
+          <label class="form-label">طبيعة الرصيد:</label>
+          <select id="modalAccBalance" class="form-control">
+            <option value="DEBIT">مدين (DEBIT)</option>
+            <option value="CREDIT">دائن (CREDIT)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">الاسم بالعربية:</label>
+        <input type="text" id="modalAccNameAr" class="form-control" placeholder="اسم الحساب بالعربية">
+      </div>
+      <div class="form-group">
+        <label class="form-label">الاسم بالفرنسية (SCF):</label>
+        <input type="text" id="modalAccNameFr" class="form-control" placeholder="Nom du compte en français">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('newAccountModal')">إلغاء</button>
+      <button class="btn btn-primary" id="saveAccountBtn">حفظ الحساب</button>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/auth.js"></script>
+<script src="/assets/js/utils.js"></script>
+<script src="/assets/js/layout.js"></script>
+<script src="/assets/js/accounting.js"></script>
+</body>
+</html>

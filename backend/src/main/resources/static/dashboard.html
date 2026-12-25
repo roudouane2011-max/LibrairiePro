@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة التحكم - LibrairiePro</title>
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <style>
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi {
+      background: white;
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border-right: 4px solid var(--primary);
+      position: relative;
+    }
+    .kpi.warning { border-right-color: var(--warning); }
+    .kpi.danger  { border-right-color: var(--danger); }
+    .kpi.success { border-right-color: var(--success); }
+    .kpi-label { color: var(--text-muted); font-size: 13px; margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .kpi-value { font-size: 26px; font-weight: 800; color: var(--text); }
+    .kpi-sub   { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    .kpi-icon  { font-size: 22px; opacity: 0.5; }
+
+    .chart-container {
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .chart-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 180px;
+      padding: 0 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 4px;
+      min-height: 30px;
+    }
+    .bar {
+      width: 100%;
+      background: linear-gradient(180deg, var(--primary-light), var(--primary));
+      border-radius: 4px 4px 0 0;
+      min-height: 4px;
+      transition: all .3s;
+    }
+    .bar-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      transform: rotate(-45deg);
+      transform-origin: center;
+      white-space: nowrap;
+    }
+    .bar-value {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 1024px) { .two-col { grid-template-columns: 1fr; } }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .list-item:last-child { border-bottom: none; }
+  </style>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+</head>
+<body>
+  <script src="/assets/js/utils.js"></script>
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/layout.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      requireAuth();
+      renderLayout("لوحة التحكم");
+
+      document.getElementById("pageContent").innerHTML = `
+        <div id="kpiArea"></div>
+        <div class="two-col">
+          <div>
+            <div class="chart-container">
+              <div class="chart-title">📈 المبيعات (آخر 14 يومًا)</div>
+              <div class="bar-chart" id="salesChart"></div>
+            </div>
+            <div class="chart-container">
+              <div class="chart-title">🏆 أفضل 5 منتجات مبيعًا</div>
+              <div id="topProducts"></div>
+            </div>
+          </div>
+          <div>
+            <div class="chart-container">
+              <div class="chart-title">⚠️ مخزون منخفض</div>
+              <div id="lowStock"></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      try {
+        const [dash, daily, top, low] = await Promise.all([
+          Api.get("/api/reports/dashboard"),
+          Api.get("/api/reports/daily-sales?days=14"),
+          Api.get("/api/reports/top-products?limit=5"),
+          Api.get("/api/reports/low-stock?threshold=10")
+        ]);
+
+        renderKPIs(dash);
+        renderSalesChart(daily);
+        renderTopProducts(top);
+        renderLowStock(low);
+      } catch (err) {
+        toast("خطأ في التحميل: " + err.message, "error");
+      }
+    });
+
+    function renderKPIs(d) {
+      document.getElementById("kpiArea").innerHTML = `
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label"><span>مبيعات اليوم</span><span class="kpi-icon">💰</span></div>
+            <div class="kpi-value">${formatCurrency(d.todayRevenue)}</div>
+            <div class="kpi-sub">${d.todaySalesCount} عملية</div>
+          </div>
+          <div class="kpi success">
+            <div class="kpi-label"><span>مبيعات الشهر</span><span class="kpi-icon">📅</span></div>
+            <div class="kpi-value">${formatCurrency(d.monthRevenue)}</div>
+            <div class="kpi-sub">${d.monthSalesCount} عملية</div>
+          </div>
+          <div class="kpi ${d.lowStockCount > 0 ? 'warning' : ''}">
+            <div class="kpi-label"><span>مخزون منخفض</span><span class="kpi-icon">⚠️</span></div>
+            <div class="kpi-value">${d.lowStockCount}</div>
+            <div class="kpi-sub">منتج يحتاج تعبئة</div>
+          </div>
+          <div class="kpi danger">
+            <div class="kpi-label"><span>ديون العملاء</span><span class="kpi-icon">💳</span></div>
+            <div class="kpi-value">${formatCurrency(d.totalCustomerDebt)}</div>
+            <div class="kpi-sub">مستحق تحصيله</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label"><span>المنتجات</span><span class="kpi-icon">📚</span></div>
+            <div class="kpi-value">${d.totalProducts}</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label"><span>العملاء</span><span class="kpi-icon">👥</span></div>
+            <div class="kpi-value">${d.totalCustomers}</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label"><span>الموردون</span><span class="kpi-icon">🚚</span></div>
+            <div class="kpi-value">${d.totalSuppliers}</div>
+          </div>
+          <div class="kpi warning">
+            <div class="kpi-label"><span>ديون الموردين</span><span class="kpi-icon">📤</span></div>
+            <div class="kpi-value">${formatCurrency(d.totalSupplierDebt)}</div>
+            <div class="kpi-sub">مستحق دفعه</div>
+          </div>
+        </div>`;
+    }
+
+    function renderSalesChart(rows) {
+      const max = Math.max(...rows.map(r => Number(r.total)), 1);
+      const html = rows.map(r => {
+        const h = (Number(r.total) / max * 150).toFixed(0);
+        const day = r.date.slice(5); // MM-DD
+        return `<div class="bar-col" title="${r.date}: ${formatCurrency(r.total)}">
+          <div class="bar-value">${Number(r.total) > 0 ? Math.round(Number(r.total)) : ""}</div>
+          <div class="bar" style="height:${h}px;"></div>
+          <div class="bar-label">${day}</div>
+        </div>`;
+      }).join("");
+      document.getElementById("salesChart").innerHTML = html;
+    }
+
+    function renderTopProducts(rows) {
+      if (!rows.length) {
+        document.getElementById("topProducts").innerHTML = '<div class="empty-state">لا توجد مبيعات بعد</div>';
+        return;
+      }
+      document.getElementById("topProducts").innerHTML = rows.map((r, i) => `
+        <div class="list-item">
+          <span><strong>${i+1}.</strong> ${escapeHtml(r.name || "—")}</span>
+          <span><strong>${formatNumber(r.quantity, 0)}</strong> وحدة</span>
+        </div>`).join("");
+    }
+
+    function renderLowStock(rows) {
+      if (!rows.length) {
+        document.getElementById("lowStock").innerHTML = '<div class="empty-state" style="color:var(--success);">✓ كل المنتجات بمخزون جيد</div>';
+        return;
+      }
+      document.getElementById("lowStock").innerHTML = rows.slice(0, 8).map(r => `
+        <div class="list-item">
+          <span>${escapeHtml(r.name)}</span>
+          <span style="color:var(--danger); font-weight:700;">${formatNumber(r.currentStock, 0)}</span>
+        </div>`).join("");
+    }
+  </script>
+</body>
+</html>
+

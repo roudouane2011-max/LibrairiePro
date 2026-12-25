@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">مكتبة جبريط</string>
+    <string name="app_tagline">نظام إدارة المكتبة ونقاط البيع المحمول</string>
+    <string name="server_url_default">http://192.168.100.44:9090</string>
+
+    <string name="server_settings_title">إعدادات الخادم المركزي</string>
+    <string name="server_settings_hint">مثال: http://192.168.100.44:9090</string>
+    <string name="server_settings_save">حفظ وتحديث</string>
+    <string name="server_settings_cancel">إلغاء</string>
+    <string name="server_saved">تم حفظ عنوان الخادم بنجاح</string>
+
+    <string name="network_error_title">تعذر الاتصال بالخادم المركزي</string>
+    <string name="network_error_message">يرجى التأكد من اتصال الهاتف بنفس شبكة الـ Wi-Fi مع جهاز السيرفر وتشغيل البرنامج الرئيسي.</string>
+    <string name="network_retry">إعادة المحاولة 🔄</string>
+    <string name="network_config">تغيير عنوان الخادم ⚙️</string>
+
+    <string name="camera_permission_title">مطلوب إذن الكاميرا</string>
+    <string name="camera_permission_desc">يحتاج التطبيق لإذن الكاميرا لمسح الباركود والـ QR Code ضوئياً لإتمام عمليات الجرد والبيع.</string>
+    <string name="camera_permission_grant">منح الإذن</string>
+
+    <string name="exit_confirm">اضغط رجوع مرة أخرى للخروج من التطبيق</string>
+</resources>

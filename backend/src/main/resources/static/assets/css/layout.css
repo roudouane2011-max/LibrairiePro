@@ -1,0 +1,153 @@
+﻿/* ==========================================================================
+   LibrairiePro - Shared Layout Stylesheet
+   EL GOLEA DEV — Unified Design System 1.0
+   ========================================================================== */
+
+.layout {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  height: 100vh;
+  max-height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+}
+
+.sidebar {
+  background: var(--bg-dark);
+  color: #E2E8F0;
+  padding: 20px 12px;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  max-height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  direction: ltr; /* Places the navigation scrollbar on the far right of the screen */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.20) transparent;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sidebar > * {
+  direction: rtl; /* Maintains Arabic RTL alignment and ordering for navigation content */
+}
+
+.sidebar::-webkit-scrollbar {
+  width: 5px;
+}
+.sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sidebar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.20);
+  border-radius: 4px;
+}
+.sidebar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.40);
+}
+
+.sidebar h2 {
+  color: #FFFFFF;
+  font-size: 17px;
+  margin-bottom: 24px;
+  padding: 0 10px;
+  font-weight: 800;
+  font-family: 'Almarai';
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sidebar nav { display: block; }
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  color: #94A3B8;
+  border-radius: var(--radius-sm);
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all var(--transition);
+  position: relative;
+}
+
+.nav-item:hover {
+  background: rgba(37, 99, 235, 0.10);
+  color: #FFFFFF;
+  text-decoration: none;
+  transform: translateX(-2px);
+}
+
+.nav-item.active {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.25) 0%, rgba(37, 99, 235, 0.12) 100%);
+  color: #60A5FA;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.35);
+  border-right: 3px solid #3B82F6;
+  text-decoration: none;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  max-height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  direction: rtl; /* Places the page content scrollbar on the far left of the screen */
+  scrollbar-width: thin;
+  scrollbar-color: #CBD5E1 #F1F5F9;
+  background: var(--bg);
+}
+
+.main::-webkit-scrollbar {
+  width: 6px;
+}
+.main::-webkit-scrollbar-track {
+  background: #F1F5F9;
+}
+.main::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 4px;
+}
+.main::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 24px;
+  min-height: var(--topbar-height, 64px);
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.topbar-title {
+  font-size: 19px;
+  font-weight: 800;
+  font-family: 'Almarai';
+  color: var(--text);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.content {
+  padding: 24px;
+  flex: 1;
+}
+

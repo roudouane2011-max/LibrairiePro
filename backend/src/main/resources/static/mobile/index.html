@@ -1,0 +1,442 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Ø¬Ø¨Ø±ÙŠØ· Ø¬ÙˆØ§Ù„">
+  <title>Ù…ÙƒØªØ¨Ø© Ø¬Ø¨Ø±ÙŠØ· â€” ØªØ·Ø¨ÙŠÙ‚ Ø§Ù„Ù‡Ø§ØªÙ Ø§Ù„Ø°ÙƒÙŠ</title>
+
+  <!-- PWA & Favicon -->
+  <link rel="manifest" href="/mobile/manifest.json">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/img/pwa-icon-192.png">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="/mobile/mobile.css">
+</head>
+<body>
+
+  <!-- Toast Notification Container -->
+  <div id="mobileToast" class="mobile-toast"></div>
+
+  <!-- Mobile Top Header -->
+  <header class="mobile-header">
+    <div class="brand-wrapper">
+      <img src="/assets/img/librairiepro_book_logo_transparent.png" alt="Logo" class="brand-logo" onerror="this.src='/favicon.png'">
+      <div class="brand-text">
+        <h1>Ù…ÙƒØªØ¨Ø© Ø¬Ø¨Ø±ÙŠØ·</h1>
+        <span>LibrairiePro Mobile</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="status-indicator" id="networkIndicator" title="Ø­Ø§Ù„Ø© Ø§Ù„Ø§ØªØµØ§Ù„ Ø¨Ø§Ù„Ø®Ø§Ø¯Ù…">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">Ø¬Ø§Ø±ÙŠ Ø§Ù„Ø§ØªØµØ§Ù„...</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Scrollable Container -->
+  <main class="mobile-container">
+
+    <!-- APK & PWA Install Banner -->
+    <div id="pwaBanner" class="install-banner" style="display:none;">
+      <div class="install-banner-text">
+        <strong>ðŸ“² ØªØ«Ø¨ÙŠØª Ø§Ù„ØªØ·Ø¨ÙŠÙ‚ Ø¹Ù„Ù‰ Ø§Ù„Ø´Ø§Ø´Ø© Ø§Ù„Ø±Ø¦ÙŠØ³ÙŠØ©</strong>
+        Ø§Ù„ÙˆØµÙˆÙ„ Ø§Ù„Ø³Ø±ÙŠØ¹ Ø¨Ø¯ÙˆÙ† Ù…ØªØµÙØ­ Ù…Ø¹ ØªØ´ØºÙŠÙ„ ÙÙˆØ±ÙŠ.
+      </div>
+      <button class="btn-primary" id="btnInstallPwa" style="padding:6px 12px; font-size:12px;">ØªØ«Ø¨ÙŠØª</button>
+    </div>
+
+    <!-- Native APK Download Banner -->
+    <div class="install-banner" style="background:linear-gradient(135deg, rgba(2,132,199,0.18), rgba(15,23,42,0.85)); border:1px solid rgba(56,189,248,0.3); border-radius:12px; padding:12px 14px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+      <div class="install-banner-text" style="flex:1;">
+        <strong style="color:var(--accent); font-size:13px; display:block; margin-bottom:2px;">ðŸ¤– ØªØ·Ø¨ÙŠÙ‚ Ø§Ù„Ø£Ù†Ø¯Ø±ÙˆÙŠØ¯ Ø§Ù„Ø£ØµÙ„ÙŠ (APK)</strong>
+        <span style="font-size:11px; color:var(--text-muted); display:block;">Ø«Ø¨Ù‘Øª Ø§Ù„ØªØ·Ø¨ÙŠÙ‚ Ø§Ù„Ù…Ø¨Ø§Ø´Ø± Ù…Ø¹ Ø¯Ø¹Ù… Ø§Ù„ÙƒØ§Ù…ÙŠØ±Ø§ ÙˆØ§Ù„Ø¨Ø§Ø±ÙƒÙˆØ¯</span>
+      </div>
+      <a href="/mobile/LibrairiePro-Mobile.apk" download="LibrairiePro-Mobile.apk" class="btn-primary" style="padding:8px 12px; font-size:12px; text-decoration:none; display:inline-flex; align-items:center; gap:4px; white-space:nowrap;">
+        ðŸ“¥ ØªØ­Ù…ÙŠÙ„ APK
+      </a>
+    </div>
+
+    <!-- â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+    <!-- TAB 1: HOME / DASHBOARD                       -->
+    <!-- â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+    <section id="tab-home" class="tab-view active">
+      <div class="action-banner">
+        <div>
+          <h3>Ù…Ø±Ø­Ø¨Ø§Ù‹ Ø¨Ùƒ ÙÙŠ Ù†Ø¸Ø§Ù… Ø§Ù„Ù…ÙƒØªØ¨Ø©</h3>
+          <p id="welcomeUserName">Ø¬Ø§Ø±ÙŠ ØªØ­Ù…ÙŠÙ„ Ø¨ÙŠØ§Ù†Ø§Øª Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù…...</p>
+        </div>
+        <button class="btn-primary" onclick="switchTab('tab-scan')">ðŸ“· ÙØ­Øµ Ø³Ø±ÙŠØ¹</button>
+      </div>
+
+      <!-- Quick Metrics Grid -->
+      <div class="stats-grid">
+        <div class="stat-card green">
+          <div class="stat-title">ðŸ’° Ù…Ø¨ÙŠØ¹Ø§Øª Ø§Ù„ÙŠÙˆÙ…</div>
+          <div class="stat-value" id="statTodaySales">0 Ø¯.Ø¬</div>
+          <div class="stat-sub" id="statTodayCount">0 Ø¹Ù…Ù„ÙŠØ© Ø¨ÙŠØ¹</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-title">ðŸ“¦ Ø¥Ø¬Ù…Ø§Ù„ÙŠ Ø§Ù„Ù…Ù†ØªØ¬Ø§Øª</div>
+          <div class="stat-value" id="statTotalProducts">0</div>
+          <div class="stat-sub">ÙÙŠ Ø§Ù„Ù…Ø®Ø²ÙˆÙ†</div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-title">âš ï¸ ØªÙ†Ø¨ÙŠÙ‡ Ø§Ù„Ù†ÙˆØ§Ù‚Øµ</div>
+          <div class="stat-value" id="statLowStock">0</div>
+          <div class="stat-sub">ØªØ­ØªØ§Ø¬ Ø¥Ù„Ù‰ Ø·Ù„Ø¨</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">ðŸ¢ Ø§Ù„Ø³Ø¬Ù„ Ø§Ù„ØªØ¬Ø§Ø±ÙŠ</div>
+          <div class="stat-value" id="statRegisterName" style="font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">â€”</div>
+          <div class="stat-sub">Ø§Ù„Ù†Ø´Ø· Ø­Ø§Ù„ÙŠØ§Ù‹</div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; margin-bottom:16px;">
+        <button class="btn-outline" onclick="switchTab('tab-pos')" style="justify-content:center; padding:14px;">
+          ðŸ›’ Ø¨ÙŠØ¹ Ù…ØªÙ†Ù‚Ù„ Ø¬Ø¯ÙŠØ¯
+        </button>
+        <button class="btn-outline" onclick="switchTab('tab-inventory')" style="justify-content:center; padding:14px;">
+          ðŸ“¦ Ø¬Ø±Ø¯ ÙˆØ¨Ø­Ø« Ø§Ù„Ù…Ø®Ø²ÙˆÙ†
+        </button>
+      </div>
+
+      <!-- Recent Sales -->
+      <div style="margin-top:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 style="font-size:14px; font-weight:700;">Ø¢Ø®Ø± Ø§Ù„Ù…Ø¨ÙŠØ¹Ø§Øª Ø§Ù„ÙŠÙˆÙ…</h3>
+          <button class="btn-outline" onclick="loadDashboard()" style="padding:4px 8px; font-size:11px;">ØªØ­Ø¯ÙŠØ« ðŸ”„</button>
+        </div>
+        <div id="recentSalesList" style="display:flex; flex-direction:column; gap:8px;">
+          <div style="text-align:center; color:var(--text-muted); padding:16px; font-size:12px;">Ø¬Ø§Ø±ÙŠ ØªØ­Ù…ÙŠÙ„ Ø§Ù„Ø¹Ù…Ù„ÙŠØ§Øª...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+    <!-- TAB 2: BARCODE SCANNER                        -->
+    <!-- â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+    <section id="tab-scan" class="tab-view">
+      <div class="scanner-viewport">
+        <div id="reader"></div>
+        <div class="scanner-overlay">
+          <div class="scan-box">
+            <div class="scan-laser"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scanner-controls">
+        <button class="btn-primary" id="btnToggleCamera" onclick="toggleCamera()">
+          ðŸ“· ØªØ´ØºÙŠÙ„ Ø§Ù„ÙƒØ§Ù…ÙŠØ±Ø§
+        </button>
+        <button class="btn-outline" id="btnSwitchCamera" onclick="switchCameraAngle()">
+          ðŸ”„ ØªØ¨Ø¯ÙŠÙ„ Ø§Ù„ÙƒØ§Ù…ÙŠØ±Ø§
+        </button>
+      </div>
+
+      <!-- Manual input fallback -->
+      <div class="search-bar">
+        <input type="text" id="manualBarcodeInput" placeholder="Ø£Ø¯Ø®Ù„ Ø§Ù„Ø¨Ø§Ø±ÙƒÙˆØ¯ Ø£Ùˆ Ø§Ù„Ø±Ù…Ø² ÙŠØ¯ÙˆÙŠØ§Ù‹..." onkeydown="if(event.key==='Enter') lookupManualBarcode()">
+        <button class="search-btn-icon" onclick="lookupManualBarcode()">ðŸ”</button>
+      </div>
+
+      <!-- Scanned Product Card Preview -->
+      <div id="scannedProductCard" style="display:none; margin-top:16px;">
+        <div class="stat-card" style="padding:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
+            <div>
+              <h2 id="scannedProdName" style="font-size:16px; font-weight:800; color:var(--text-main); margin-bottom:4px;">Ø§Ø³Ù… Ø§Ù„Ù…Ù†ØªØ¬</h2>
+              <div style="display:flex; gap:8px; font-size:11px;">
+                <span class="barcode-badge" id="scannedProdBarcode">â€”</span>
+                <span id="scannedProdSku" style="color:var(--text-muted);">SKU: â€”</span>
+              </div>
+            </div>
+            <span class="stock-tag in-stock" id="scannedProdStockBadge">Ù…ØªÙˆÙØ±: 0</span>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-primary); padding:12px; border-radius:10px; margin:12px 0;">
+            <div>
+              <div style="font-size:11px; color:var(--text-muted);">Ø³Ø¹Ø± Ø§Ù„Ø¨ÙŠØ¹ Ù„Ù„Ø¬Ù…Ù‡ÙˆØ±</div>
+              <div class="price-tag" id="scannedProdPrice" style="font-size:18px;">0.00 Ø¯.Ø¬</div>
+            </div>
+            <div id="scannedProdCostBox" style="text-align:left;">
+              <div style="font-size:11px; color:var(--text-muted);">Ø³Ø¹Ø± Ø§Ù„ØªÙƒÙ„ÙØ©</div>
+              <div style="font-size:14px; color:var(--text-muted); font-family:'Almarai';" id="scannedProdCost">â€”</div>
+            </div>
+          </div>
+
+          <!-- Actions on Scanned Product -->
+          <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:8px;">
+            <button class="btn-primary" onclick="addScannedProductToCart()" style="justify-content:center;">
+              ðŸ›’ Ø¥Ø¶Ø§ÙØ© Ø¥Ù„Ù‰ Ø§Ù„Ø³Ù„Ø©
+            </button>
+            <button class="btn-outline" onclick="openAdjustStockModalForCurrent()" style="justify-content:center;">
+              âœï¸ ØªØ¹Ø¯ÙŠÙ„ Ø§Ù„Ù…Ø®Ø²ÙˆÙ†
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+    <!-- TAB 3: MOBILE POS                             -->
+    <!-- â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+    <section id="tab-pos" class="tab-view">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 style="font-size:16px; font-weight:800;">Ø³Ù„Ø© Ø§Ù„Ø¨ÙŠØ¹ Ø§Ù„Ø­Ø§Ù„ÙŠØ©</h2>
+        <button class="btn-danger" onclick="clearCart()" id="btnClearCart" style="display:none;">Ø¥ÙØ±Ø§Øº Ø§Ù„Ø³Ù„Ø© ðŸ—‘ï¸</button>
+      </div>
+
+      <!-- Commercial Register & Customer Selection -->
+      <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; margin-bottom:12px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Ø§Ù„Ø³Ø¬Ù„ Ø§Ù„ØªØ¬Ø§Ø±ÙŠ</label>
+          <select id="posRegisterSelect" class="form-select" style="padding:8px 10px; font-size:12px;"></select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Ø§Ù„Ø¹Ù…ÙŠÙ„</label>
+          <select id="posCustomerSelect" class="form-select" style="padding:8px 10px; font-size:12px;">
+            <option value="">Ø²Ø¨ÙˆÙ† Ø¹Ø§Ø¨Ø± (Ù†Ù‚Ø¯ÙŠ)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Quick Add by Search -->
+      <div class="search-bar">
+        <input type="text" id="posQuickSearchInput" placeholder="Ø§Ø¨Ø­Ø« Ø¨Ø§Ø³Ù… Ø§Ù„ÙƒØªØ§Ø¨ Ø£Ùˆ Ø§Ù…Ø³Ø­ Ø§Ù„Ø¨Ø§Ø±ÙƒÙˆØ¯..." oninput="handlePosQuickSearch(this.value)">
+        <button class="search-btn-icon" onclick="switchTab('tab-scan')">ðŸ“·</button>
+      </div>
+      <div id="posSearchResults" style="display:none; max-height:160px; overflow-y:auto; background:var(--bg-secondary); border-radius:10px; border:1px solid var(--border-color); margin-bottom:12px;"></div>
+
+      <!-- Cart Items -->
+      <div id="cartItemsContainer" class="cart-items-list">
+        <div style="text-align:center; padding:32px 16px; color:var(--text-muted);">
+          <div style="font-size:36px; margin-bottom:8px;">ðŸ›’</div>
+          <div>Ø³Ù„Ø© Ø§Ù„Ù…Ø¨ÙŠØ¹Ø§Øª ÙØ§Ø±ØºØ©</div>
+          <div style="font-size:12px; margin-top:4px;">Ø§Ù…Ø³Ø­ Ø§Ù„Ø¨Ø§Ø±ÙƒÙˆØ¯ Ø¨Ø§Ù„ÙƒØ§Ù…ÙŠØ±Ø§ Ø£Ùˆ Ø§Ø¨Ø­Ø« Ø¹Ù† Ø§Ù„Ù…Ù†ØªØ¬Ø§Øª Ù„Ø¥Ø¶Ø§ÙØªÙ‡Ø§</div>
+        </div>
+      </div>
+
+      <!-- Checkout Summary (shown if cart has items) -->
+      <div id="checkoutSummaryBox" class="checkout-summary" style="display:none;">
+        <div class="summary-row">
+          <span>Ø§Ù„Ù…Ø¬Ù…ÙˆØ¹ Ø§Ù„ÙØ±Ø¹ÙŠ:</span>
+          <span id="posSubtotal">0.00 Ø¯.Ø¬</span>
+        </div>
+        <div class="summary-row">
+          <span>Ø§Ù„Ø®ØµÙ…:</span>
+          <input type="number" id="posDiscountInput" value="0" min="0" step="10" style="width:90px; text-align:center; background:var(--bg-primary); border:1px solid var(--border-color); color:#fff; border-radius:6px; padding:2px;" oninput="recalculateCart()">
+        </div>
+        <div class="summary-row">
+          <span>Ø·Ø±ÙŠÙ‚Ø© Ø§Ù„Ø¯ÙØ¹:</span>
+          <select id="posPaymentMethod" class="form-select" style="width:120px; padding:4px;">
+            <option value="CASH">Ù†Ù‚Ø¯Ø§Ù‹ (Cash)</option>
+            <option value="CARD">Ø¨Ø·Ø§Ù‚Ø© Ø¨Ù†ÙƒÙŠØ©</option>
+            <option value="CREDIT">Ø£Ø¬Ù„ / Ø­Ø³Ø§Ø¨</option>
+          </select>
+        </div>
+        <div class="summary-row total">
+          <span>Ø§Ù„Ø¥Ø¬Ù…Ø§Ù„ÙŠ Ø§Ù„Ù†Ù‡Ø§Ø¦ÙŠ:</span>
+          <span id="posGrandTotal">0.00 Ø¯.Ø¬</span>
+        </div>
+
+        <button class="btn-primary" id="btnSubmitSale" onclick="submitMobileSale()" style="width:100%; justify-content:center; padding:14px; margin-top:12px; font-size:15px;">
+          âœ… Ø¥ØªÙ…Ø§Ù… Ø§Ù„Ø¨ÙŠØ¹ ÙˆØ¥ØµØ¯Ø§Ø± Ø§Ù„ÙØ§ØªÙˆØ±Ø©
+        </button>
+      </div>
+    </section>
+
+    <!-- â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+    <!-- TAB 4: INVENTORY / PRODUCTS                   -->
+    <!-- â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+    <section id="tab-inventory" class="tab-view">
+      <div class="search-bar">
+        <input type="text" id="invSearchInput" placeholder="Ø§Ø¨Ø­Ø« ÙÙŠ Ø£Ø³Ù…Ø§Ø¡ Ø§Ù„ÙƒØªØ¨ØŒ Ø§Ù„Ù…Ù†ØªØ¬Ø§ØªØŒ Ø§Ù„Ø¨Ø§Ø±ÙƒÙˆØ¯..." oninput="debounceInventorySearch()">
+        <button class="search-btn-icon" onclick="loadInventoryProducts()">ðŸ”</button>
+      </div>
+
+      <!-- Filter chips -->
+      <div style="display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; margin-bottom:12px;">
+        <button class="status-indicator active-chip" id="chipAll" onclick="filterInvStatus('')">Ø§Ù„ÙƒÙ„</button>
+        <button class="status-indicator" id="chipLow" onclick="filterInvStatus('low')">âš ï¸ Ù‚Ø§Ø±Ø¨ Ø¹Ù„Ù‰ Ø§Ù„Ù†ÙØ§Ø¯</button>
+        <button class="status-indicator" id="chipOut" onclick="filterInvStatus('out')">âŒ Ù†ÙØ¯ Ù…Ù† Ø§Ù„Ù…Ø®Ø²ÙˆÙ†</button>
+      </div>
+
+      <div id="inventoryListContainer">
+        <div style="text-align:center; color:var(--text-muted); padding:32px;">Ø¬Ø§Ø±ÙŠ ØªØ­Ù…ÙŠÙ„ Ø§Ù„Ù…Ù†ØªØ¬Ø§Øª...</div>
+      </div>
+    </section>
+
+    <!-- â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+    <!-- TAB 5: SETTINGS & SERVER CONFIG               -->
+    <!-- â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+    <section id="tab-settings" class="tab-view">
+      <div class="stat-card" style="margin-bottom:14px; text-align:center;">
+        <img src="/assets/img/elgolea-dev-logo.png" alt="EL GOLEA DEV" style="width:64px; height:64px; border-radius:50%; margin:0 auto 8px auto; display:block; border:2px solid var(--accent-sky);">
+        <h2 style="font-size:16px; font-weight:800; color:var(--text-main);">ØªØ·ÙˆÙŠØ±: EL GOLEA DEV</h2>
+        <div style="font-size:12px; color:var(--accent-sky); margin-top:2px;">Ø§Ù„Ø­Ù„ÙˆÙ„ Ø§Ù„Ø±Ù‚Ù…ÙŠØ© ÙˆØ§Ù„Ø£Ù†Ø¸Ù…Ø© Ø§Ù„Ø°ÙƒÙŠØ©</div>
+        <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">Ù‡Ø§ØªÙ: 00213542562194 | Ø§Ù„Ù…Ù†ÙŠØ¹Ø©ØŒ Ø§Ù„Ø¬Ø²Ø§Ø¦Ø±</div>
+      </div>
+
+      <div class="stat-card" style="margin-bottom:14px;">
+        <h3 style="font-size:14px; font-weight:700; margin-bottom:10px;">ðŸ‘¤ Ø¨ÙŠØ§Ù†Ø§Øª Ø§Ù„Ø­Ø³Ø§Ø¨ Ø§Ù„Ù…Ø³Ø¬Ù„</h3>
+        <div style="font-size:13px; line-height:1.8;">
+          <div>Ø§Ø³Ù… Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù…: <strong id="settingsUsername">â€”</strong></div>
+          <div>Ø§Ù„Ø§Ø³Ù… Ø§Ù„ÙƒØ§Ù…Ù„: <strong id="settingsFullName">â€”</strong></div>
+          <div>Ø§Ù„ØµÙ„Ø§Ø­ÙŠØ©: <span class="barcode-badge" id="settingsRole">â€”</span></div>
+        </div>
+      </div>
+
+      <div class="stat-card" style="margin-bottom:14px;">
+        <h3 style="font-size:14px; font-weight:700; margin-bottom:10px;">ðŸŒ Ø¹Ù†ÙˆØ§Ù† Ø®Ø§Ø¯Ù… Ø§Ù„Ù†Ø¸Ø§Ù… (Backend URL)</h3>
+        <p style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">
+          ÙŠÙ…ÙƒÙ†Ùƒ ØªØºÙŠÙŠØ± Ø¹Ù†ÙˆØ§Ù† IP Ø§Ù„Ø®Ø§Ø¯Ù… Ø¥Ø°Ø§ ÙƒØ§Ù† Ø§Ù„Ù‡Ø§ØªÙ Ù…ØªØµÙ„Ø§Ù‹ Ø¨Ø´Ø¨ÙƒØ© Wi-Fi Ù…Ø­Ù„ÙŠØ©:
+        </p>
+        <div class="form-group">
+          <input type="text" id="settingsServerUrl" class="form-input" placeholder="http://192.168.100.44:9090">
+        </div>
+        <button class="btn-primary" onclick="saveServerUrlConfig()" style="width:100%; justify-content:center;">
+          ðŸ’¾ Ø­ÙØ¸ ÙˆØ§Ø®ØªØ¨Ø§Ø± Ø§Ù„Ø§ØªØµØ§Ù„
+        </button>
+      </div>
+
+      <!-- Native Android APK Download -->
+      <div class="settings-card" style="border: 1px solid rgba(56,189,248,0.25);">
+        <h3>ðŸ¤– ØªØ­Ù…ÙŠÙ„ ØªØ·Ø¨ÙŠÙ‚ Ø§Ù„Ø£Ù†Ø¯Ø±ÙˆÙŠØ¯ Ø§Ù„Ù…Ø¨Ø§Ø´Ø± (APK)</h3>
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px; line-height:1.6;">
+          ÙŠÙ…ÙƒÙ†Ùƒ ØªØ«Ø¨ÙŠØª ØªØ·Ø¨ÙŠÙ‚ LibrairiePro Mobile ÙƒØ¨Ø±Ù†Ø§Ù…Ø¬ Ù…Ø³ØªÙ‚Ù„ Ø¹Ù„Ù‰ Ù‡Ø§ØªÙÙƒ Ø¨ØµÙŠØºØ© APK Ù…Ø¹ Ø¯Ø¹Ù… ÙƒØ§Ù…Ù„ Ù„Ù„Ù…Ø§Ø³Ø­ Ø§Ù„Ø¶ÙˆØ¦ÙŠ Ø¨Ø§Ù„ÙƒØ§Ù…ÙŠØ±Ø§ ÙˆØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„ Ø§Ù„Ø³Ø±ÙŠØ¹.
+        </p>
+        <a href="/mobile/LibrairiePro-Mobile.apk" download="LibrairiePro-Mobile.apk" class="btn-primary" style="width:100%; justify-content:center; text-decoration:none; padding:12px; font-size:13px;">
+          ðŸ“¥ ØªÙ†Ø²ÙŠÙ„ Ù…Ù„Ù Ø§Ù„ØªØ·Ø¨ÙŠÙ‚ (LibrairiePro-Mobile.apk)
+        </a>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button class="btn-outline" onclick="triggerPwaInstall()" id="btnSettingsInstallPwa" style="justify-content:center; padding:12px;">
+          ðŸ“² ØªØ«Ø¨ÙŠØª ÙƒÙ€ PWA Ø¹Ù„Ù‰ Ø§Ù„Ø´Ø§Ø´Ø© Ø§Ù„Ø±Ø¦ÙŠØ³ÙŠØ©
+        </button>
+        <button class="btn-danger" onclick="logoutMobileUser()" style="justify-content:center; padding:12px; font-size:13px;">
+          ðŸšª ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø®Ø±ÙˆØ¬ Ù…Ù† Ø§Ù„Ø­Ø³Ø§Ø¨
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+  <!-- BOTTOM NAVIGATION BAR                         -->
+  <!-- â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchTab('tab-home')">
+      <span class="nav-icon">ðŸ </span>
+      <span>Ø§Ù„Ø±Ø¦ÙŠØ³ÙŠØ©</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('tab-scan')">
+      <span class="nav-icon">ðŸ“·</span>
+      <span>ÙØ­Øµ</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('tab-pos')">
+      <span class="nav-icon">ðŸ›’</span>
+      <span>Ø§Ù„Ø¨ÙŠØ¹</span>
+      <span class="badge-counter" id="cartBadge" style="display:none;">0</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('tab-inventory')">
+      <span class="nav-icon">ðŸ“¦</span>
+      <span>Ø§Ù„Ù…Ø®Ø²ÙˆÙ†</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('tab-settings')">
+      <span class="nav-icon">âš™ï¸</span>
+      <span>Ø§Ù„Ø¥Ø¹Ø¯Ø§Ø¯Ø§Øª</span>
+    </button>
+  </nav>
+
+  <!-- â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+  <!-- MODAL: ADJUST STOCK                           -->
+  <!-- â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+  <div id="modalAdjustStock" class="modal-overlay">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="adjustModalProdName">ØªØ¹Ø¯ÙŠÙ„ Ø§Ù„Ù…Ø®Ø²ÙˆÙ†</h3>
+        <button class="modal-close" onclick="closeAdjustStockModal()">âœ•</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Ø§Ù„Ù…Ø³ØªÙˆØ¯Ø¹ Ø§Ù„Ù…Ø³ØªÙ‡Ø¯Ù</label>
+        <select id="adjustWarehouseSelect" class="form-select"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Ø§Ù„ÙƒÙ…ÙŠØ© Ø§Ù„Ø¬Ø¯ÙŠØ¯Ø© Ø§Ù„ÙØ¹Ù„ÙŠØ© ÙÙŠ Ø§Ù„Ø±Ù</label>
+        <input type="number" id="adjustNewQtyInput" class="form-input" min="0" step="1">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Ø³Ø¨Ø¨ Ø§Ù„ØªØ¹Ø¯ÙŠÙ„ (Ø§Ø®ØªÙŠØ§Ø±ÙŠ)</label>
+        <input type="text" id="adjustReasonInput" class="form-input" placeholder="Ø¬Ø±Ø¯ Ø¯ÙˆØ±ÙŠ / ØªØµØ­ÙŠØ­ Ø®Ø·Ø£">
+      </div>
+      <button class="btn-primary" onclick="submitStockAdjustment()" style="width:100%; justify-content:center; padding:12px;">
+        ðŸ’¾ Ø­ÙØ¸ Ø§Ù„ØªØ¹Ø¯ÙŠÙ„ ÙÙŠ Ø§Ù„Ù…Ø®Ø²Ù†
+      </button>
+    </div>
+  </div>
+
+  <!-- â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+  <!-- MODAL: LOGIN (Overlay if unauthorized)        -->
+  <!-- â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+  <div id="modalLogin" class="modal-overlay">
+    <div class="modal-sheet" style="border-radius:20px; margin:auto 16px;">
+      <div style="text-align:center; margin-bottom:16px;">
+        <img src="/assets/img/librairiepro_book_logo_transparent.png" alt="Logo" style="width:60px; height:60px; margin-bottom:8px;">
+        <h2 style="font-size:18px; font-weight:800;">ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„ â€” ØªØ·Ø¨ÙŠÙ‚ Ø§Ù„Ø¬ÙˆØ§Ù„</h2>
+        <p style="font-size:12px; color:var(--text-muted);">Ø£Ø¯Ø®Ù„ Ø¨ÙŠØ§Ù†Ø§Øª Ø­Ø³Ø§Ø¨Ùƒ ÙÙŠ Ù…ÙƒØªØ¨Ø© Ø¬Ø¨Ø±ÙŠØ·</p>
+      </div>
+      <form onsubmit="handleMobileLogin(event)">
+        <div class="form-group">
+          <label class="form-label">Ø§Ø³Ù… Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù…</label>
+          <input type="text" id="loginUsername" class="form-input" required autocomplete="username" autofocus>
+        </div>
+        <div class="form-group">
+          <label class="form-label">ÙƒÙ„Ù…Ø© Ø§Ù„Ù…Ø±ÙˆØ±</label>
+          <input type="password" id="loginPassword" class="form-input" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; justify-content:center; padding:14px; font-size:15px;">
+          Ø¯Ø®ÙˆÙ„ Ø¥Ù„Ù‰ Ø§Ù„Ù†Ø¸Ø§Ù… ðŸ”“
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+  <!-- MODAL: SALE SUCCESS RECEIPT                   -->
+  <!-- â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+  <div id="modalReceipt" class="modal-overlay">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">âœ… ØªÙ… Ø¥ØªÙ…Ø§Ù… Ø§Ù„Ø¨ÙŠØ¹ Ø¨Ù†Ø¬Ø§Ø­</h3>
+        <button class="modal-close" onclick="closeReceiptModal()">âœ•</button>
+      </div>
+      <div id="receiptDetails" style="background:var(--bg-primary); padding:14px; border-radius:12px; font-family:'Almarai'; margin-bottom:16px;">
+        <!-- Injected receipt lines -->
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn-primary" onclick="shareReceiptWhatsApp()" style="flex:1; justify-content:center;">
+          ðŸ“± Ø¥Ø±Ø³Ø§Ù„ ÙˆØ§ØªØ³Ø§Ø¨
+        </button>
+        <button class="btn-outline" onclick="closeReceiptModal()" style="flex:1; justify-content:center;">
+          Ø¥ØºÙ„Ø§Ù‚
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="/assets/js/lib/html5-qrcode.min.js"></script>
+  <script src="/mobile/mobile.js"></script>
+</body>
+</html>
+

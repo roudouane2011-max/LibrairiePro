@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إدارة المصروفات التشغيلية - LibrairiePro</title>
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/print.css">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <style>
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .kpi-card { background: white; padding: 20px; border-radius: var(--radius); box-shadow: var(--shadow); border-right: 4px solid var(--primary); }
+    .kpi-card.danger { border-right-color: #ef4444; }
+    .kpi-card.warning { border-right-color: #f59e0b; }
+    .kpi-card.info { border-right-color: #3b82f6; }
+    .kpi-title { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; font-weight: 600; }
+    .kpi-value { font-size: 24px; font-weight: 800; color: var(--text); }
+    .table-sm th, .table-sm td { padding: 10px 12px; font-size: 13px; }
+  </style>
+</head>
+<body>
+
+<div id="contentContainer" style="display:none;">
+  <!-- KPI SUMMARY CARDS -->
+  <div class="kpi-grid">
+    <div class="kpi-card danger">
+      <div class="kpi-title">مصروفات اليوم</div>
+      <div class="kpi-value" id="kpiTodayExpenses">0.00 د.ج</div>
+    </div>
+    <div class="kpi-card warning">
+      <div class="kpi-title">مصروفات الشهر الحالي</div>
+      <div class="kpi-value" id="kpiMonthExpenses">0.00 د.ج</div>
+    </div>
+    <div class="kpi-card info">
+      <div class="kpi-title">إجمالي عدد العمليات المعروضة</div>
+      <div class="kpi-value" id="kpiExpenseCount">0</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">المجموع في الفترة المحددة</div>
+      <div class="kpi-value" id="kpiFilteredTotal">0.00 د.ج</div>
+    </div>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <div class="toolbar-left" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+      <input type="text" id="expenseSearchInput" class="form-control" style="width:230px;" placeholder="بحث بالبيان، المستفيد، المرجع...">
+      <select id="expenseCategoryFilter" class="form-control" style="width:170px;">
+        <option value="">جميع فئات المصاريف</option>
+      </select>
+      <input type="date" id="expenseFromDate" class="form-control" style="width:145px;" title="من تاريخ">
+      <input type="date" id="expenseToDate" class="form-control" style="width:145px;" title="إلى تاريخ">
+      <button class="btn btn-outline" id="filterExpensesBtn">تصفية</button>
+      <button class="btn btn-outline" id="resetFiltersBtn">إلغاء التصفية</button>
+    </div>
+    <div class="toolbar-right" style="display:flex; gap:8px;">
+      <button class="btn btn-outline" id="manageCategoriesBtn">📁 تصنيفات المصاريف</button>
+      <button class="btn btn-primary" id="openNewExpenseModalBtn">➕ تسجيل مصروف جديد</button>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-wrapper">
+    <table class="table-sm" id="expensesTable">
+      <thead>
+        <tr>
+          <th>رقم المصروف</th>
+          <th>التاريخ</th>
+          <th>الفئة / تصنيف SCF</th>
+          <th>البيان والوصف</th>
+          <th>المستفيد</th>
+          <th>المبلغ</th>
+          <th>الحساب المالي</th>
+          <th>طريقة الدفع</th>
+          <th>المرجع</th>
+          <th>القيد المحاسبي</th>
+          <th style="width:110px; text-align:center;">إجراءات</th>
+        </tr>
+      </thead>
+      <tbody id="expensesTableBody">
+        <tr><td colspan="11" style="text-align:center; padding:24px; color:var(--text-muted);">جاري تحميل المصروفات...</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div id="expensesPagination" style="margin-top:16px; display:flex; justify-content:space-between; align-items:center;"></div>
+</div>
+
+<!-- MODAL: NEW EXPENSE -->
+<div class="modal-backdrop hidden" id="newExpenseModal">
+  <div class="modal" style="max-width: 650px;">
+    <div class="modal-header">
+      <div class="modal-title">تسجيل مصروف تشغيلي جديد</div>
+      <button class="modal-close" onclick="closeModal('newExpenseModal')">×</button>
+    </div>
+    <form id="newExpenseForm" onsubmit="submitNewExpense(event)">
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">فئة المصروف *</label>
+            <select id="expenseCategorySelect" class="form-control" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">تاريخ المصروف *</label>
+            <input type="date" id="expenseDate" class="form-control" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">المبلغ (د.ج) *</label>
+            <input type="number" step="0.01" min="0.01" id="expenseAmount" class="form-control" placeholder="0.00" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">الحساب المالي المدفوع منه *</label>
+            <select id="expenseCashAccountSelect" class="form-control" required></select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">طريقة الدفع</label>
+            <select id="expensePaymentMethod" class="form-control">
+              <option value="CASH">نقدًا (Espèces)</option>
+              <option value="BANK_TRANSFER">تحويل بنكي / بريدي (Virement)</option>
+              <option value="CHECK">شيك بنكي (Chèque)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">المستفيد / الجهة المدفوع لها</label>
+            <input type="text" id="expenseBeneficiary" class="form-control" placeholder="مثال: سونلغاز، مالك المحل، مؤسسة النظافة...">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">رقم الوصل / الفاتورة أو المرجع</label>
+          <input type="text" id="expenseReceiptRef" class="form-control" placeholder="مثال: FAC-2026/042 أو وصل رقم 1234">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">البيان والتفاصيل *</label>
+          <textarea id="expenseDescription" class="form-control" rows="3" placeholder="تفاصيل المصروف والسبب..." required></textarea>
+        </div>
+
+        <div style="background: #f1f5f9; padding: 10px 14px; border-radius: 6px; font-size: 12px; color: #475569;">
+          ℹ️ سيقوم النظام تلقائيًا بإنشاء قيد محاسبي مزدوج ومتوازن (مدين: حـ/ 6xx مصاريف، دائن: حـ/ 530 أو 512) وتحديث رصيد الصندوق/البنك فوريًا.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('newExpenseModal')">إلغاء</button>
+        <button type="submit" class="btn btn-primary" id="saveExpenseBtn">تسجيل المصروف</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: MANAGE CATEGORIES -->
+<div class="modal-backdrop hidden" id="categoriesModal">
+  <div class="modal" style="max-width: 750px;">
+    <div class="modal-header">
+      <div class="modal-title">إدارة فئات وتصنيفات المصروفات (SCF)</div>
+      <button class="modal-close" onclick="closeModal('categoriesModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <!-- Add new category form -->
+      <form id="newCategoryForm" onsubmit="submitNewCategory(event)" style="background:#f8fafc; padding:16px; border-radius:8px; margin-bottom:16px;">
+        <div style="font-weight:700; margin-bottom:12px; font-size:14px; color:#1e293b;">➕ إضافة فئة مصروفات جديدة</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">الاسم بالعربية *</label>
+            <input type="text" id="catNameAr" class="form-control" placeholder="مثال: صيانة أجهزة الإعلام الآلي" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">الاسم بالفرنسية</label>
+            <input type="text" id="catNameFr" class="form-control" placeholder="Entretien matériel informatique">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">حساب المصروف SCF (الصنف 6) *</label>
+          <select id="catAccountSelect" class="form-control" required></select>
+        </div>
+        <div style="text-align:left;">
+          <button type="submit" class="btn btn-primary" id="saveCatBtn">حفظ الفئة</button>
+        </div>
+      </form>
+
+      <!-- Existing categories table -->
+      <div style="font-weight:700; margin-bottom:8px; font-size:14px;">الفئات الحالية المعتمدة:</div>
+      <div class="table-wrapper" style="max-height: 280px; overflow-y:auto;">
+        <table class="table-sm">
+          <thead>
+            <tr>
+              <th>الاسم بالعربية</th>
+              <th>الاسم بالفرنسية</th>
+              <th>حساب SCF المقابل</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+          <tbody id="categoriesTableBody">
+            <tr><td colspan="4" style="text-align:center;">جاري التحميل...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" onclick="closeModal('categoriesModal')">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/auth.js"></script>
+<script src="/assets/js/utils.js"></script>
+<script src="/assets/js/lib/html2pdf.bundle.min.js"></script>
+<script src="/assets/js/print.js"></script>
+<script src="/assets/js/layout.js"></script>
+<script src="/assets/js/expenses.js"></script>
+</body>
+</html>

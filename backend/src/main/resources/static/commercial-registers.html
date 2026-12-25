@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إدارة السجلات التجارية - LibrairiePro</title>
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/print.css">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <style>
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .kpi-card { background: white; padding: 20px; border-radius: var(--radius); box-shadow: var(--shadow); border-right: 4px solid var(--primary); }
+    .kpi-card.info { border-right-color: #3b82f6; }
+    .kpi-card.warning { border-right-color: #f59e0b; }
+    .kpi-card.success { border-right-color: #10b981; }
+    .kpi-title { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; font-weight: 600; }
+    .kpi-value { font-size: 24px; font-weight: 800; color: var(--text); }
+    .table-sm th, .table-sm td { padding: 10px 12px; font-size: 13px; }
+    .cr-card { background: white; border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; }
+    .cr-card.active-working { border: 2px solid #2563eb; background: #f8faff; }
+  </style>
+</head>
+<body>
+
+<div id="contentContainer" style="display:none;">
+
+  <!-- TABS -->
+  <div class="tabs" id="registerTabs">
+    <button class="tab active" data-tab="listTab">🏢 السجلات التجارية (السجلات الثمانية)</button>
+    <button class="tab" data-tab="historicalTab">⏳ مراجعة العمليات التاريخية غير المصنفة</button>
+  </div>
+
+  <!-- TAB 1: LIST OF REGISTERS -->
+  <div class="tab-panel active" id="listTab">
+    <div class="toolbar">
+      <div class="toolbar-left" style="display:flex; align-items:center; gap:12px;">
+        <input type="text" id="crSearchInput" class="form-control" style="width:260px;" placeholder="بحث بالاسم، رقم RC، NIF...">
+        <div style="font-size:13px; color:#475569;">
+          السجل النشط للعمل حاليًا: <strong id="activeWorkingRegisterBadge" style="color:#1d4ed8; font-size:14px;">جاري الفحص...</strong>
+        </div>
+      </div>
+      <div class="toolbar-right" style="display:flex; gap:8px;">
+        <button class="btn btn-outline" id="refreshRegistersBtn">🔄 تحديث</button>
+        <button class="btn btn-primary" id="openNewRegisterModalBtn">➕ إضافة سجل تجاري جديد</button>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="table-sm" id="registersTable">
+        <thead>
+          <tr>
+            <th>الرمز</th>
+            <th>الاسم التجاري والنشاط</th>
+            <th>رقم السجل (RC)</th>
+            <th>رقم التعريف (NIF)</th>
+            <th>المادة (AI)</th>
+            <th>النظام الجبائي</th>
+            <th>الرسم (TVA)</th>
+            <th>العمليات المرتبطة</th>
+            <th>الحالة</th>
+            <th>إجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="registersTableBody">
+          <tr><td colspan="10" style="text-align:center; padding:24px; color:var(--text-muted);">جاري تحميل السجلات التجارية...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 2: HISTORICAL UNASSIGNED TRANSACTIONS -->
+  <div class="tab-panel" id="historicalTab">
+    <!-- SUMMARY CARDS -->
+    <div class="kpi-grid">
+      <div class="kpi-card warning">
+        <div class="kpi-title">إجمالي العمليات غير المصنفة</div>
+        <div class="kpi-value" id="kpiTotalUnassigned">0</div>
+      </div>
+      <div class="kpi-card info">
+        <div class="kpi-title">مبيعات سابقة غير مصنفة</div>
+        <div class="kpi-value" id="kpiSalesUnassigned">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">أوامر شراء سابقة</div>
+        <div class="kpi-value" id="kpiPurchasesUnassigned">0</div>
+      </div>
+      <div class="kpi-card success">
+        <div class="kpi-title">تحصيلات ومدفوعات ومصاريف</div>
+        <div class="kpi-value" id="kpiOtherUnassigned">0</div>
+      </div>
+    </div>
+
+    <!-- BATCH ACTION TOOLBAR -->
+    <div class="toolbar" style="background:#f1f5f9; padding:12px 16px; border-radius:8px; margin-bottom:16px;">
+      <div class="toolbar-left" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        <label style="font-weight:700; font-size:13px;">نوع المعاملة:</label>
+        <select id="histTypeSelect" class="form-control" style="width:180px;">
+          <option value="SALE">مبيعات (Sales)</option>
+          <option value="PURCHASE">مشتريات (Purchases)</option>
+          <option value="CUSTOMER_PAYMENT">تحصيلات عملاء (Customer Payments)</option>
+          <option value="SUPPLIER_PAYMENT">مدفوعات موردين (Supplier Payments)</option>
+          <option value="EXPENSE">مصروفات تشغيلية (Expenses)</option>
+        </select>
+        <button class="btn btn-outline" id="loadHistBtn">عرض المعاملات</button>
+      </div>
+      <div class="toolbar-right" style="display:flex; gap:8px; align-items:center;">
+        <span style="font-size:12px; color:#475569;">إسناد المحدد إلى:</span>
+        <select id="batchRegisterSelect" class="form-control" style="width:220px;"></select>
+        <button class="btn btn-primary" id="batchAssignBtn">تنفيذ الإسناد الجماعي</button>
+      </div>
+    </div>
+
+    <!-- UNASSIGNED TABLE -->
+    <div class="table-wrapper">
+      <table class="table-sm">
+        <thead>
+          <tr>
+            <th style="width:30px;"><input type="checkbox" id="selectAllHistCb"></th>
+            <th>النوع</th>
+            <th>رقم المرجع / الفاتورة</th>
+            <th>التاريخ</th>
+            <th>الطرف الآخر (عميل / مورد / مستفيد)</th>
+            <th>المبلغ</th>
+            <th>البيان والتفاصيل</th>
+            <th>إسناد فردي</th>
+          </tr>
+        </thead>
+        <tbody id="unassignedTableBody">
+          <tr><td colspan="8" style="text-align:center; padding:24px; color:var(--text-muted);">اختر نوع المعاملة واضغط على عرض المعاملات.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="histPagination" style="margin-top:16px; display:flex; justify-content:space-between; align-items:center;"></div>
+  </div>
+
+</div>
+
+<!-- MODAL: ADD / EDIT COMMERCIAL REGISTER -->
+<div class="modal-backdrop hidden" id="registerModal">
+  <div class="modal" style="max-width: 750px;">
+    <div class="modal-header">
+      <div class="modal-title" id="registerModalTitle">إضافة سجل تجاري جديد</div>
+      <button class="modal-close" onclick="closeModal('registerModal')">×</button>
+    </div>
+    <form id="registerForm" onsubmit="submitRegister(event)">
+      <div class="modal-body">
+        <input type="hidden" id="editRegisterId">
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">رمز السجل الكودي (Code) *</label>
+            <input type="text" id="crCode" class="form-control" placeholder="مثال: CR-01" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">الاسم التجاري بالعربية *</label>
+            <input type="text" id="crTradeName" class="form-control" placeholder="اسم المحل أو السجل بالعربية" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">الاسم التجاري بالفرنسية</label>
+            <input type="text" id="crTradeNameFr" class="form-control" placeholder="Nom commercial en français">
+          </div>
+          <div class="form-group">
+            <label class="form-label">رقم السجل التجاري (RC) *</label>
+            <input type="text" id="crRc" class="form-control" placeholder="مثال: 47/00-1234567A26" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">رقم التعريف الإحصائي والجبائي (NIF) *</label>
+            <input type="text" id="crNif" class="form-control" placeholder="15 رقماً" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">رقم التعريف الإحصائي (NIS)</label>
+            <input type="text" id="crNis" class="form-control" placeholder="NIS">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">رقم المادة الجبائية (Article d'Imposition - AI)</label>
+            <input type="text" id="crAi" class="form-control" placeholder="رقم المادة الجبائية">
+          </div>
+          <div class="form-group">
+            <label class="form-label">النظام الجبائي (Régime Fiscal) *</label>
+            <select id="crTaxRegime" class="form-control" required>
+              <option value="IFU">الضريبة الجزافية الوحيدة (IFU)</option>
+              <option value="REEL">النظام الحقيقي (Régime Réel)</option>
+              <option value="EXEMPT">معفى قانونيًا من الضريبة (Exonéré)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">الخضوع للرسم على القيمة المضافة (TVA)</label>
+            <select id="crTvaSubject" class="form-control" onchange="toggleTvaRate()">
+              <option value="false">غير خاضع للـ TVA (معفى / جزافي)</option>
+              <option value="true">خاضع للرسم على القيمة المضافة (Assujetti TVA)</option>
+            </select>
+          </div>
+          <div class="form-group" id="tvaRateGroup" style="display:none;">
+            <label class="form-label">نسبة الـ TVA الافتراضية (%)</label>
+            <input type="number" step="0.01" id="crDefaultTvaRate" class="form-control" value="19.00">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">طبيعة الأنشطة المعتمدة في السجل *</label>
+          <textarea id="crActivity" class="form-control" rows="2" placeholder="الأنشطة المرخص بممارستها بموجب هذا السجل..." required></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">العنوان الجغرافي</label>
+            <input type="text" id="crAddress" class="form-control" placeholder="العنوان التجاري">
+          </div>
+          <div class="form-group">
+            <label class="form-label">الهاتف</label>
+            <input type="text" id="crPhone" class="form-control" placeholder="0542562194">
+          </div>
+        </div>
+
+        <div class="form-row" style="margin-top:10px;">
+          <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" id="crIsDefault">
+            <label for="crIsDefault" style="margin:0; font-weight:700; cursor:pointer;">تعيين كمسجل تجاري افتراضي للعمليات الجديدة</label>
+          </div>
+          <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" id="crIsActive" checked>
+            <label for="crIsActive" style="margin:0; font-weight:700; cursor:pointer;">السجل نشط ومفعل</label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('registerModal')">إلغاء</button>
+        <button type="submit" class="btn btn-primary" id="saveRegisterBtn">حفظ بيانات السجل</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/auth.js"></script>
+<script src="/assets/js/utils.js"></script>
+<script src="/assets/js/layout.js"></script>
+<script src="/assets/js/commercial-registers.js"></script>
+</body>
+</html>

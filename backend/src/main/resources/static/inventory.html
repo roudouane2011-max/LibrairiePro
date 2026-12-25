@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>المخزون - LibrairiePro</title>
+  <link rel="stylesheet" href="/assets/css/main.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/print.css">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <style>
+    .stats-card {
+      background: var(--surface, #ffffff);
+      border: 1px solid var(--border, #e2e8f0);
+      border-radius: 8px;
+      padding: 14px 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .stats-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 6px rgba(0,0,0,0.06);
+    }
+    .stats-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted, #64748b);
+      margin-bottom: 6px;
+    }
+    .stats-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text, #0f172a);
+    }
+    .badge-stock-ok {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-stock-low {
+      background: #fef9c3;
+      color: #854d0e;
+      border: 1px solid #fef08a;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-stock-out {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <!-- Adjust Stock Modal -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal" style="max-width: 500px;">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle">تعديل المخزون</div>
+        <button class="modal-close" type="button" onclick="closeAdjustModal()">×</button>
+      </div>
+      <form onsubmit="submitAdjust(event)">
+        <div class="modal-body">
+          <div id="adjustInfo"></div>
+          <div class="form-group" id="adjustWarehouseGroup">
+            <label class="form-label">المستودع المراد تعديله *</label>
+            <select class="form-control" id="formAdjustWarehouse" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">الكمية الجديدة *</label>
+            <input class="form-control" id="formNewQuantity" type="number" step="0.001" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">السبب</label>
+            <input class="form-control" id="formReason" maxlength="100" placeholder="جرد دوري، تلف، تسوية...">
+          </div>
+          <div class="form-group">
+            <label class="form-label">ملاحظات</label>
+            <textarea class="form-control" id="formNotes" rows="2" maxlength="500"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeAdjustModal()">إلغاء</button>
+          <button type="submit" class="btn btn-primary">حفظ التعديل</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div id="historyModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:850px;">
+      <div class="modal-header">
+        <div class="modal-title" id="historyModalTitle">سجل حركات المخزون</div>
+        <button class="modal-close" type="button" onclick="closeHistoryModal()">×</button>
+      </div>
+      <div class="modal-body" id="historyBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeHistoryModal()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manage Warehouses Modal -->
+  <div id="warehousesModal" class="modal-backdrop hidden" style="z-index: 10005;">
+    <div class="modal" style="max-width: 850px;">
+      <div class="modal-header">
+        <div class="modal-title">🏢 إدارة المستودعات (Warehouses)</div>
+        <button class="modal-close" type="button" onclick="closeWarehousesModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div>
+            <div style="font-size:13px; color:#475569;">إدارة نقاط التخزين ومستودعات البضائع. حذف المستودع متاح <strong>حصراً للمدير (ADMIN)</strong>.</div>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="toggleAddWarehouseForm()" style="font-size:12px; padding:6px 14px;">
+            ➕ إضافة مستودع جديد
+          </button>
+        </div>
+
+        <!-- Add Warehouse Form (collapsed by default) -->
+        <div id="addWarehouseFormArea" class="hidden" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:16px; margin-bottom:16px;">
+          <form id="newWarehouseForm" onsubmit="submitCreateWarehouse(event)">
+            <div style="font-weight:700; margin-bottom:12px; color:#1e293b; font-size:14px;">بيانات المستودع الجديد:</div>
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px;">
+              <div class="form-group">
+                <label class="form-label">اسم المستودع *</label>
+                <input class="form-control" id="whFormName" required placeholder="مثال: مستودع وسط المدينة">
+              </div>
+              <div class="form-group">
+                <label class="form-label">الرمز (Code)</label>
+                <input class="form-control" id="whFormCode" placeholder="تلقائي إن تُرِك فارغاً">
+              </div>
+              <div class="form-group">
+                <label class="form-label">العنوان</label>
+                <input class="form-control" id="whFormAddress" placeholder="المدينة، العنوان...">
+              </div>
+              <div class="form-group">
+                <label class="form-label">الهاتف</label>
+                <input class="form-control" id="whFormPhone" placeholder="05xxxxxxxx">
+              </div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+              <button type="button" class="btn btn-outline" onclick="toggleAddWarehouseForm()">إلغاء</button>
+              <button type="submit" class="btn btn-primary" id="saveWhBtn">💾 حفظ المستودع</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="warehousesTableArea" style="overflow-x:auto;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeWarehousesModal()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/assets/js/utils.js"></script>
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/layout.js"></script>
+  <script src="/assets/js/lib/html2pdf.bundle.min.js"></script>
+  <script src="/assets/js/print.js"></script>
+  <script src="/assets/js/inventory.js"></script>
+
+  <script>
+    requireAuth();
+    renderLayout("المخزون");
+
+    document.getElementById("pageContent").innerHTML = `
+      <!-- Dynamic Summary Metrics Cards -->
+      <div class="stats-grid" id="inventoryStatsArea" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap:12px; margin-bottom:16px;">
+        <div class="stats-card">
+          <div class="stats-title">إجمالي الأصناف</div>
+          <div class="stats-value" id="statTotalItems" style="color:var(--primary, #2563eb);">0</div>
+        </div>
+        <div class="stats-card">
+          <div class="stats-title">إجمالي الوحدات المخزنة</div>
+          <div class="stats-value" id="statTotalUnits">0</div>
+        </div>
+        <div class="stats-card">
+          <div class="stats-title">قيمة المخزون (سعر الشراء)</div>
+          <div class="stats-value" id="statTotalCostVal" style="color:#16a34a;">0.00 DA</div>
+        </div>
+        <div class="stats-card">
+          <div class="stats-title">قيمة المخزون (سعر البيع)</div>
+          <div class="stats-value" id="statTotalRetailVal" style="color:#0284c7;">0.00 DA</div>
+        </div>
+        <div class="stats-card">
+          <div class="stats-title">منخفض أو نافد</div>
+          <div class="stats-value" id="statLowStock" style="color:#dc2626;">0</div>
+        </div>
+      </div>
+
+      <!-- Toolbar with Warehouse Filter, Search, and Exports -->
+      <div class="toolbar" style="flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+        <div class="toolbar-left" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <input class="form-control" id="searchInput" placeholder="بحث بالاسم، الباركود، رمز المنتج (SKU)..." style="min-width:260px;">
+          <select class="form-control" id="warehouseFilter" style="min-width:210px; font-weight:600;"></select>
+          <select class="form-control" id="statusFilter" style="min-width:140px;">
+            <option value="">جميع الحالات ⌄</option>
+            <option value="in_stock">متوفر</option>
+            <option value="low_stock">منخفض المخزون</option>
+            <option value="out_of_stock">نافد</option>
+          </select>
+        </div>
+        <div class="toolbar-right" style="display:flex; gap:8px; align-items:center;">
+          <button class="btn btn-outline" id="manageWarehousesBtn" onclick="openWarehousesModal()" title="إدارة وتعديل وحذف المستودعات">🏢 إدارة المستودعات</button>
+          <button class="btn btn-outline" id="exportPdfBtn" title="تصدير تقرير المخزون الحالي كملف PDF مناسب للطباعة A4">📄 تصدير PDF</button>
+          <button class="btn btn-outline" id="exportExcelBtn" title="تصدير تقرير المخزون الحالي كملف Excel (.xlsx) أصلي">📊 تصدير Excel</button>
+          <button class="btn btn-outline" id="refreshBtn">🔄 تحديث</button>
+        </div>
+      </div>
+
+      <div id="tableArea"></div>
+      <div id="paginationArea"></div>
+    `;
+
+    document.getElementById("refreshBtn").addEventListener("click", () => { CURRENT_PAGE = 0; refreshAll(); });
+    document.getElementById("warehouseFilter").addEventListener("change", () => { CURRENT_PAGE = 0; refreshAll(); });
+    document.getElementById("statusFilter").addEventListener("change", () => { CURRENT_PAGE = 0; refreshAll(); });
+    document.getElementById("searchInput").addEventListener("input", debounce(() => { CURRENT_PAGE = 0; refreshAll(); }, 300));
+    document.getElementById("exportExcelBtn").addEventListener("click", exportInventoryExcel);
+    document.getElementById("exportPdfBtn").addEventListener("click", exportInventoryPdf);
+
+    async function refreshAll() {
+      await Promise.all([
+        loadInventory(),
+        loadInventorySummary()
+      ]);
+    }
+
+    (async () => {
+      try {
+        await initInventoryPage();
+        await refreshAll();
+      } catch (err) {
+        toast("خطأ: " + err.message, "error");
+      }
+    })();
+  </script>
+</body>
+</html>

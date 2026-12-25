@@ -1,0 +1,31 @@
+{
+  "name": "مكتبة جبريط — LibrairiePro Mobile",
+  "short_name": "جبريط جوال",
+  "description": "تطبيق الهاتف الذكي لإدارة المخزون والمبيعات ونقاط البيع لمكتبة جبريط",
+  "start_url": "/mobile/index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "/assets/img/pwa-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/img/pwa-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "256x256",
+      "type": "image/png"
+    }
+  ]
+}

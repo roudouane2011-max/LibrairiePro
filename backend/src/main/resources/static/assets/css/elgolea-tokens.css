@@ -1,0 +1,200 @@
+/* ==========================================================================
+   EL GOLEA DEV — UNIFIED DESIGN SYSTEM 1.0
+   Design Tokens Adapter: Web & Electron CSS
+   Extracted & Synchronized with EL NAJAH SCHOOL Reference Theme
+   ========================================================================== */
+
+@font-face{font-family:'Almarai';src:url('../fonts/Almarai-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Almarai';src:url('../fonts/Almarai-Bold.ttf') format('truetype');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'Almarai';src:url('../fonts/Almarai-ExtraBold.ttf') format('truetype');font-weight:800;font-style:normal;font-display:swap}
+
+:root {
+  /* Brand Primary Colors (Dark Theme: High-Contrast Royal Sapphire) */
+  --primary: #2563EB;
+  --primary-light: #3B82F6;
+  --primary-lighter: #60A5FA;
+  --primary-dark: #1D4ED8;
+  --primary-rgb: 37, 99, 235;
+  --primary-glow: rgba(37, 99, 235, 0.35);
+
+  /* Brand Accents & Status Colors */
+  --green: #10B981;
+  --green-light: #34D399;
+  --green-dark: #059669;
+  --green-rgb: 16, 185, 129;
+  --green-glow: rgba(16, 185, 129, 0.25);
+  --success: #10B981;
+  --success-light: #34D399;
+
+  --accent: #F59E0B;
+  --accent-light: #FBBF24;
+  --accent-dark: #D97706;
+  --gold: #F59E0B;
+  --gold-glow: rgba(245, 158, 11, 0.25);
+  --gold-gradient: linear-gradient(135deg, #FBBF24 0%, #F59E0B 50%, #D97706 100%);
+  --brand-gradient: linear-gradient(135deg, #1D4ED8 0%, #2563EB 50%, #3B82F6 100%);
+  --brand-gradient-2: linear-gradient(135deg, #F59E0B 0%, #10B981 100%);
+  --brand-glow: 0 0 24px rgba(37, 99, 235, 0.35);
+
+  --danger: #EF4444;
+  --danger-light: #F87171;
+  --warning: #F59E0B;
+  --warning-light: #FBBF24;
+  --info: #0EA5E9;
+  --info-light: #38BDF8;
+
+  /* Typography System (Dark Theme: Pure Crisp Radiance) */
+  --text: #F8FAFC;
+  --text-main: #FFFFFF;
+  --text-secondary: #E2E8F0;
+  --text-muted: #94A3B8;
+  --text-dark: #020617;
+  --sidebar-active-text: #FFFFFF;
+
+  /* Dark Theme Surfaces (Deep Obsidian Glass with Atmospheric Depth) */
+  --bg-dark: #060A14;
+  --bg-body: #060A14;
+  --bg-card: rgba(13, 20, 36, 0.82);
+  --bg-card-hover: rgba(20, 31, 56, 0.92);
+  --bg-card-elevated: #0F1A30;
+  --bg-input: rgba(13, 20, 36, 0.85);
+  --bg-sidebar: #090E1C;
+  --bg-sidebar-glass: rgba(9, 14, 28, 0.94);
+  --bg-header: rgba(9, 14, 28, 0.88);
+  --bg-secondary: #0D1629;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-light: rgba(59, 130, 246, 0.28);
+  --border-hover: rgba(255, 255, 255, 0.22);
+  --border-gold: rgba(245, 158, 11, 0.35);
+  --border-sidebar: rgba(255, 255, 255, 0.08);
+  --border-glass: rgba(255, 255, 255, 0.10);
+  --shadow: rgba(0, 0, 0, 0.55);
+  --shadow-card: 0 4px 20px -2px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --shadow-elevated: 0 16px 36px -4px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --shadow-lotus: 0 8px 30px rgba(37, 99, 235, 0.25);
+
+  /* Spacing Tokens */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Typography Scale */
+  --text-2xs: 0.75rem;    /* 12px */
+  --text-xs: 0.8125rem;   /* 13px */
+  --text-sm: 0.875rem;    /* 14px */
+  --text-base: 0.9375rem; /* 15px */
+  --text-md: 1rem;        /* 16px */
+  --text-lg: 1.125rem;    /* 18px */
+  --text-xl: 1.25rem;     /* 20px */
+  --text-2xl: 1.5rem;     /* 24px */
+  --text-3xl: 1.875rem;   /* 30px */
+
+  --leading-none: 1;
+  --leading-tight: 1.25;
+  --leading-snug: 1.375;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.625;
+  --leading-loose: 2;
+
+  /* Shapes & Animations */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 9999px;
+  --transition: 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-slow: 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Control Heights */
+  --sidebar-width: 272px;
+  --sidebar-collapsed: 70px;
+  --topbar-height: 64px;
+  --h-input: 44px;
+  --h-btn: 44px;
+  --h-btn-sm: 36px;
+  --h-btn-lg: 50px;
+
+  /* Fonts Families */
+  --font-primary: 'Almarai', sans-serif;
+  --font-heading: 'Almarai', sans-serif;
+  --font-en: 'Almarai', sans-serif;
+  --font-mono: 'Almarai', sans-serif;
+}
+
+/* Light Theme Variables (Porcelain Sapphire & High Contrast WCAG AAA) */
+body.theme-light,
+.theme-light {
+  --primary: #1D4ED8;
+  --primary-light: #2563EB;
+  --primary-lighter: #3B82F6;
+  --primary-dark: #1E40AF;
+  --primary-rgb: 29, 78, 216;
+  --primary-glow: rgba(29, 78, 216, 0.16);
+
+  --accent: #B45309;
+  --accent-light: #D97706;
+  --accent-dark: #92400E;
+  --gold: #B45309;
+  --gold-glow: rgba(217, 119, 6, 0.18);
+  --gold-gradient: linear-gradient(135deg, #D97706 0%, #B45309 100%);
+  --brand-gradient: linear-gradient(135deg, #1E40AF 0%, #2563EB 55%, #3B82F6 100%);
+  --brand-gradient-2: linear-gradient(135deg, #1E40AF 0%, #059669 100%);
+  --brand-glow: 0 4px 16px rgba(29, 78, 216, 0.15);
+
+  --green: #059669;
+  --green-light: #10B981;
+  --green-dark: #047857;
+  --success: #059669;
+  --success-light: #10B981;
+
+  --danger: #DC2626;
+  --danger-light: #EF4444;
+  --warning: #D97706;
+  --warning-light: #F59E0B;
+  --info: #0284C7;
+  --info-light: #0EA5E9;
+
+  --text: #0F172A;
+  --text-main: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #64748B;
+  --text-dark: #020617;
+  --sidebar-active-text: #1D4ED8;
+
+  --bg-dark: #F1F5F9;
+  --bg-body: #F6F8FC;
+  --bg-card: #FFFFFF;
+  --bg-card-hover: #F8FAFD;
+  --bg-card-elevated: #FFFFFF;
+  --bg-input: #FFFFFF;
+  --bg-sidebar: #FFFFFF;
+  --bg-sidebar-glass: rgba(255, 255, 255, 0.96);
+  --bg-header: rgba(255, 255, 255, 0.94);
+  --bg-secondary: #F1F5F9;
+  --border: #E2E8F0;
+  --border-light: rgba(29, 78, 216, 0.12);
+  --border-hover: #CBD5E1;
+  --border-gold: rgba(217, 119, 6, 0.35);
+  --border-sidebar: #E2E8F0;
+  --border-glass: #E2E8F0;
+  --shadow: rgba(15, 23, 42, 0.06);
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.03), 0 4px 14px -2px rgba(15, 23, 42, 0.05);
+  --shadow-elevated: 0 12px 28px -4px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.03);
+  --shadow-lotus: 0 8px 24px rgba(29, 78, 216, 0.10);
+}
+
+/* Cairo: standard font (AGENTS.md article 7) */
+@font-face{font-family:'Cairo';src:url('../fonts/Cairo-Regular.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'Cairo';src:url('../fonts/Cairo-Medium.ttf') format('truetype');font-weight:500;font-display:swap}
+@font-face{font-family:'Cairo';src:url('../fonts/Cairo-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
+/* Legacy alias: saved templates that still say Tajawal render in Cairo. Remove once no project has legacy templates. */
+@font-face{font-family:'Tajawal';src:url('../fonts/Cairo-Regular.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'Tajawal';src:url('../fonts/Cairo-Medium.ttf') format('truetype');font-weight:500;font-display:swap}
+@font-face{font-family:'Tajawal';src:url('../fonts/Cairo-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
